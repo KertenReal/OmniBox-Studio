@@ -1,0 +1,27 @@
+services:
+  worker-build:
+    build: ./worker
+    image: itch-sandbox-worker:latest
+    command: ["true"]
+  orchestrator:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ./orchestrator:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8080
+      - ITCHSANDBOX_NO_BROWSER=1
+      - SANDBOX_WORKER_IMAGE=itch-sandbox-worker:latest
+      - SANDBOX_NETWORK=itch_sandbox_internal
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    networks:
+      - itch_sandbox_internal
+    command: sh -c "pip install --no-cache-dir -r requirements.txt && python app.py --host 0.0.0.0 --no-browser"
+networks:
+  itch_sandbox_internal:
+    name: itch_sandbox_internal
+    internal: true

@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="edgeTL" gradientUnits="userSpaceOnUse" x1="60.69" y1="132.93" x2="327.09" y2="165.63">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1.00" />
+      <stop offset="65%" stop-color="#f4f4f4" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#e4e4e4" stop-opacity="0.94" />
+    </linearGradient>
+    <linearGradient id="edgeTR" gradientUnits="userSpaceOnUse" x1="451.31" y1="95.50" x2="327.09" y2="165.63">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1.00" />
+      <stop offset="65%" stop-color="#efefef" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#dcdcdc" stop-opacity="0.92" />
+    </linearGradient>
+    <linearGradient id="edgeBot" gradientUnits="userSpaceOnUse" x1="327.09" y1="449.20" x2="327.09" y2="165.63">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1.00" />
+      <stop offset="65%" stop-color="#f4f4f4" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#e4e4e4" stop-opacity="0.94" />
+    </linearGradient>
+    <linearGradient id="inEdge_1_0" gradientUnits="userSpaceOnUse" x1="97.41" y1="156.07" x2="313.72" y2="182.62">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82" />
+      <stop offset="65%" stop-color="#ffffff" stop-opacity="0.86" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.90" />
+    </linearGradient>
+    <linearGradient id="inEdge_1_1" gradientUnits="userSpaceOnUse" x1="414.59" y1="125.68" x2="313.72" y2="182.62">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82" />
+      <stop offset="65%" stop-color="#ffffff" stop-opacity="0.86" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.90" />
+    </linearGradient>
+    <linearGradient id="inEdge_1_2" gradientUnits="userSpaceOnUse" x1="313.72" y1="412.88" x2="313.72" y2="182.62">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82" />
+      <stop offset="65%" stop-color="#ffffff" stop-opacity="0.86" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.90" />
+    </linearGradient>
+    <linearGradient id="inEdge_2_0" gradientUnits="userSpaceOnUse" x1="134.13" y1="179.20" x2="300.36" y2="199.61">
+      <stop offset="0%" stop-color="#e6e6e6" stop-opacity="0.81" />
+      <stop offset="65%" stop-color="#ececec" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#f2f2f2" stop-opacity="0.89" />
+    </linearGradient>
+    <linearGradient id="inEdge_2_1" gradientUnits="userSpaceOnUse" x1="377.87" y1="155.85" x2="300.36" y2="199.61">
+      <stop offset="0%" stop-color="#e6e6e6" stop-opacity="0.81" />
+      <stop offset="65%" stop-color="#ececec" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#f2f2f2" stop-opacity="0.89" />
+    </linearGradient>
+    <linearGradient id="inEdge_2_2" gradientUnits="userSpaceOnUse" x1="300.36" y1="376.56" x2="300.36" y2="199.61">
+      <stop offset="0%" stop-color="#e6e6e6" stop-opacity="0.81" />
+      <stop offset="65%" stop-color="#ececec" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#f2f2f2" stop-opacity="0.89" />
+    </linearGradient>
+    <linearGradient id="inEdge_3_0" gradientUnits="userSpaceOnUse" x1="170.84" y1="202.34" x2="286.99" y2="216.60">
+      <stop offset="0%" stop-color="#cccccc" stop-opacity="0.80" />
+      <stop offset="65%" stop-color="#d6d6d6" stop-opacity="0.84" />
+      <stop offset="100%" stop-color="#e0e0e0" stop-opacity="0.88" />
+    </linearGradient>
+    <linearGradient id="inEdge_3_1" gradientUnits="userSpaceOnUse" x1="341.16" y1="186.02" x2="286.99" y2="216.60">
+      <stop offset="0%" stop-color="#cccccc" stop-opacity="0.80" />
+      <stop offset="65%" stop-color="#d6d6d6" stop-opacity="0.84" />
+      <stop offset="100%" stop-color="#e0e0e0" stop-opacity="0.88" />
+    </linearGradient>
+    <linearGradient id="inEdge_3_2" gradientUnits="userSpaceOnUse" x1="286.99" y1="340.23" x2="286.99" y2="216.60">
+      <stop offset="0%" stop-color="#cccccc" stop-opacity="0.80" />
+      <stop offset="65%" stop-color="#d6d6d6" stop-opacity="0.84" />
+      <stop offset="100%" stop-color="#e0e0e0" stop-opacity="0.88" />
+    </linearGradient>
+    <linearGradient id="inEdge_4_0" gradientUnits="userSpaceOnUse" x1="207.56" y1="225.48" x2="273.63" y2="233.59">
+      <stop offset="0%" stop-color="#b2b2b2" stop-opacity="0.80" />
+      <stop offset="65%" stop-color="#c0c0c0" stop-opacity="0.84" />
+      <stop offset="100%" stop-color="#cecece" stop-opacity="0.88" />
+    </linearGradient>
+    <linearGradient id="inEdge_4_1" gradientUnits="userSpaceOnUse" x1="304.44" y1="216.20" x2="273.63" y2="233.59">
+      <stop offset="0%" stop-color="#b2b2b2" stop-opacity="0.80" />
+      <stop offset="65%" stop-color="#c0c0c0" stop-opacity="0.84" />
+      <stop offset="100%" stop-color="#cecece" stop-opacity="0.88" />
+    </linearGradient>
+    <linearGradient id="inEdge_4_2" gradientUnits="userSpaceOnUse" x1="273.63" y1="303.91" x2="273.63" y2="233.59">
+      <stop offset="0%" stop-color="#b2b2b2" stop-opacity="0.80" />
+      <stop offset="65%" stop-color="#c0c0c0" stop-opacity="0.84" />
+      <stop offset="100%" stop-color="#cecece" stop-opacity="0.88" />
+    </linearGradient>
+    <linearGradient id="hyperRay_TLF" gradientUnits="userSpaceOnUse" x1="60.69" y1="132.93" x2="244.28" y2="248.62">
+      <stop offset="0%" stop-color="#f0f0f0" stop-opacity="0.96" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#e8e8e8" stop-opacity="0.96" />
+    </linearGradient>
+    <linearGradient id="hyperRay_TLB" gradientUnits="userSpaceOnUse" x1="184.91" y1="62.80" x2="251.73" y2="244.41">
+      <stop offset="0%" stop-color="#f0f0f0" stop-opacity="0.96" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#e8e8e8" stop-opacity="0.96" />
+    </linearGradient>
+    <linearGradient id="hyperRay_TRB" gradientUnits="userSpaceOnUse" x1="451.31" y1="95.50" x2="267.72" y2="246.37">
+      <stop offset="0%" stop-color="#f0f0f0" stop-opacity="0.96" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#e8e8e8" stop-opacity="0.96" />
+    </linearGradient>
+    <linearGradient id="hyperRay_BRB" gradientUnits="userSpaceOnUse" x1="451.31" y1="379.07" x2="267.72" y2="263.38">
+      <stop offset="0%" stop-color="#f0f0f0" stop-opacity="0.96" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#e8e8e8" stop-opacity="0.96" />
+    </linearGradient>
+    <linearGradient id="hyperRay_BRF" gradientUnits="userSpaceOnUse" x1="327.09" y1="449.20" x2="260.27" y2="267.59">
+      <stop offset="0%" stop-color="#f0f0f0" stop-opacity="0.96" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#e8e8e8" stop-opacity="0.96" />
+    </linearGradient>
+    <linearGradient id="hyperRay_BLF" gradientUnits="userSpaceOnUse" x1="60.69" y1="416.50" x2="244.28" y2="265.63">
+      <stop offset="0%" stop-color="#f0f0f0" stop-opacity="0.96" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#e8e8e8" stop-opacity="0.96" />
+    </linearGradient>
+    <linearGradient id="hyperRay_TRF" gradientUnits="userSpaceOnUse" x1="327.09" y1="165.63" x2="260.27" y2="250.58">
+      <stop offset="0%" stop-color="#f0f0f0" stop-opacity="0.96" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#e8e8e8" stop-opacity="0.96" />
+    </linearGradient>
+  </defs>
+
+  <polygon points="60.69,132.93 184.91,62.80 451.31,95.50 327.09,165.63" fill="#ffffff" />
+  <polygon points="60.69,132.93 60.69,416.50 327.09,449.20 327.09,165.63" fill="#ececec" />
+  <polygon points="451.31,95.50 451.31,379.07 327.09,449.20 327.09,165.63" fill="#d0d0d0" />
+  <polygon points="97.41,156.07 198.28,99.12 414.59,125.68 313.72,182.62" fill="#d8d8d8" />
+  <polygon points="97.41,156.07 97.41,386.32 313.72,412.88 313.72,182.62" fill="#c6c6c6" />
+  <polygon points="414.59,125.68 414.59,355.93 313.72,412.88 313.72,182.62" fill="#aeaeae" />
+  <polygon points="134.13,179.20 211.64,135.44 377.87,155.85 300.36,199.61" fill="#afafaf" />
+  <polygon points="134.13,179.20 134.13,356.15 300.36,376.56 300.36,199.61" fill="#9e9e9e" />
+  <polygon points="377.87,155.85 377.87,332.80 300.36,376.56 300.36,199.61" fill="#888888" />
+  <polygon points="170.84,202.34 225.01,171.77 341.16,186.02 286.99,216.60" fill="#828282" />
+  <polygon points="170.84,202.34 170.84,325.98 286.99,340.23 286.99,216.60" fill="#727272" />
+  <polygon points="341.16,186.02 341.16,309.66 286.99,340.23 286.99,216.60" fill="#606060" />
+  <polygon points="207.56,225.48 238.37,208.09 304.44,216.20 273.63,233.59" fill="#545454" />
+  <polygon points="207.56,225.48 207.56,295.80 273.63,303.91 273.63,233.59" fill="#464646" />
+  <polygon points="304.44,216.20 304.44,286.52 273.63,303.91 273.63,233.59" fill="#383838" />
+
+  <g fill="none" stroke-linejoin="round">
+    <polygon points="198.28,99.12 414.59,125.68 414.59,355.93 313.72,412.88 97.41,386.32 97.41,156.07" stroke="#000000" stroke-opacity="0.24" stroke-width="3.2" />
+    <polygon points="198.28,99.12 414.59,125.68 414.59,355.93 313.72,412.88 97.41,386.32 97.41,156.07" stroke="#ffffff" stroke-opacity="0.82" stroke-width="1.10" />
+    <line x1="97.41" y1="156.07" x2="313.72" y2="182.62" stroke="#000000" stroke-opacity="0.24" stroke-width="3.2" stroke-linecap="round" />
+    <line x1="97.41" y1="156.07" x2="313.72" y2="182.62" stroke="url(#inEdge_1_0)" stroke-width="1.10" stroke-linecap="round" />
+    <line x1="414.59" y1="125.68" x2="313.72" y2="182.62" stroke="#000000" stroke-opacity="0.24" stroke-width="3.2" stroke-linecap="round" />
+    <line x1="414.59" y1="125.68" x2="313.72" y2="182.62" stroke="url(#inEdge_1_1)" stroke-width="1.10" stroke-linecap="round" />
+    <line x1="313.72" y1="412.88" x2="313.72" y2="182.62" stroke="#000000" stroke-opacity="0.24" stroke-width="3.2" stroke-linecap="round" />
+    <line x1="313.72" y1="412.88" x2="313.72" y2="182.62" stroke="url(#inEdge_1_2)" stroke-width="1.10" stroke-linecap="round" />
+    <polygon points="211.64,135.44 377.87,155.85 377.87,332.80 300.36,376.56 134.13,356.15 134.13,179.20" stroke="#000000" stroke-opacity="0.24" stroke-width="2.9" />
+    <polygon points="211.64,135.44 377.87,155.85 377.87,332.80 300.36,376.56 134.13,356.15 134.13,179.20" stroke="#e6e6e6" stroke-opacity="0.81" stroke-width="1.04" />
+    <line x1="134.13" y1="179.20" x2="300.36" y2="199.61" stroke="#000000" stroke-opacity="0.24" stroke-width="2.9" stroke-linecap="round" />
+    <line x1="134.13" y1="179.20" x2="300.36" y2="199.61" stroke="url(#inEdge_2_0)" stroke-width="1.04" stroke-linecap="round" />
+    <line x1="377.87" y1="155.85" x2="300.36" y2="199.61" stroke="#000000" stroke-opacity="0.24" stroke-width="2.9" stroke-linecap="round" />
+    <line x1="377.87" y1="155.85" x2="300.36" y2="199.61" stroke="url(#inEdge_2_1)" stroke-width="1.04" stroke-linecap="round" />
+    <line x1="300.36" y1="376.56" x2="300.36" y2="199.61" stroke="#000000" stroke-opacity="0.24" stroke-width="2.9" stroke-linecap="round" />
+    <line x1="300.36" y1="376.56" x2="300.36" y2="199.61" stroke="url(#inEdge_2_2)" stroke-width="1.04" stroke-linecap="round" />
+    <polygon points="225.01,171.77 341.16,186.02 341.16,309.66 286.99,340.23 170.84,325.98 170.84,202.34" stroke="#000000" stroke-opacity="0.25" stroke-width="2.6" />
+    <polygon points="225.01,171.77 341.16,186.02 341.16,309.66 286.99,340.23 170.84,325.98 170.84,202.34" stroke="#cccccc" stroke-opacity="0.80" stroke-width="0.98" />
+    <line x1="170.84" y1="202.34" x2="286.99" y2="216.60" stroke="#000000" stroke-opacity="0.25" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="170.84" y1="202.34" x2="286.99" y2="216.60" stroke="url(#inEdge_3_0)" stroke-width="0.98" stroke-linecap="round" />
+    <line x1="341.16" y1="186.02" x2="286.99" y2="216.60" stroke="#000000" stroke-opacity="0.25" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="341.16" y1="186.02" x2="286.99" y2="216.60" stroke="url(#inEdge_3_1)" stroke-width="0.98" stroke-linecap="round" />
+    <line x1="286.99" y1="340.23" x2="286.99" y2="216.60" stroke="#000000" stroke-opacity="0.25" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="286.99" y1="340.23" x2="286.99" y2="216.60" stroke="url(#inEdge_3_2)" stroke-width="0.98" stroke-linecap="round" />
+    <polygon points="238.37,208.09 304.44,216.20 304.44,286.52 273.63,303.91 207.56,295.80 207.56,225.48" stroke="#000000" stroke-opacity="0.26" stroke-width="2.3" />
+    <polygon points="238.37,208.09 304.44,216.20 304.44,286.52 273.63,303.91 207.56,295.80 207.56,225.48" stroke="#b2b2b2" stroke-opacity="0.80" stroke-width="0.92" />
+    <line x1="207.56" y1="225.48" x2="273.63" y2="233.59" stroke="#000000" stroke-opacity="0.26" stroke-width="2.3" stroke-linecap="round" />
+    <line x1="207.56" y1="225.48" x2="273.63" y2="233.59" stroke="url(#inEdge_4_0)" stroke-width="0.92" stroke-linecap="round" />
+    <line x1="304.44" y1="216.20" x2="273.63" y2="233.59" stroke="#000000" stroke-opacity="0.26" stroke-width="2.3" stroke-linecap="round" />
+    <line x1="304.44" y1="216.20" x2="273.63" y2="233.59" stroke="url(#inEdge_4_1)" stroke-width="0.92" stroke-linecap="round" />
+    <line x1="273.63" y1="303.91" x2="273.63" y2="233.59" stroke="#000000" stroke-opacity="0.26" stroke-width="2.3" stroke-linecap="round" />
+    <line x1="273.63" y1="303.91" x2="273.63" y2="233.59" stroke="url(#inEdge_4_2)" stroke-width="0.92" stroke-linecap="round" />
+  </g>
+
+  <g id="layer6-center">
+    <polygon points="244.28,248.62 251.73,244.41 267.72,246.37 260.27,250.58" fill="#222222" fill-opacity="0.78" />
+    <polygon points="244.28,248.62 244.28,265.63 260.27,267.59 260.27,250.58" fill="#161616" fill-opacity="0.78" />
+    <polygon points="267.72,246.37 267.72,263.38 260.27,267.59 260.27,250.58" fill="#0c0c0c" fill-opacity="0.78" />
+
+    <g id="hypercube-corner-rays" fill="none" stroke-linecap="round">
+      <line x1="60.69" y1="132.93" x2="244.28" y2="248.62" stroke="#000000" stroke-opacity="0.62" stroke-width="3.6" />
+      <line x1="60.69" y1="132.93" x2="244.28" y2="248.62" stroke="url(#hyperRay_TLF)" stroke-width="1.5" />
+      <line x1="184.91" y1="62.80" x2="251.73" y2="244.41" stroke="#000000" stroke-opacity="0.62" stroke-width="3.6" />
+      <line x1="184.91" y1="62.80" x2="251.73" y2="244.41" stroke="url(#hyperRay_TLB)" stroke-width="1.5" />
+      <line x1="451.31" y1="95.50" x2="267.72" y2="246.37" stroke="#000000" stroke-opacity="0.62" stroke-width="3.6" />
+      <line x1="451.31" y1="95.50" x2="267.72" y2="246.37" stroke="url(#hyperRay_TRB)" stroke-width="1.5" />
+      <line x1="451.31" y1="379.07" x2="267.72" y2="263.38" stroke="#000000" stroke-opacity="0.62" stroke-width="3.6" />
+      <line x1="451.31" y1="379.07" x2="267.72" y2="263.38" stroke="url(#hyperRay_BRB)" stroke-width="1.5" />
+      <line x1="327.09" y1="449.20" x2="260.27" y2="267.59" stroke="#000000" stroke-opacity="0.62" stroke-width="3.6" />
+      <line x1="327.09" y1="449.20" x2="260.27" y2="267.59" stroke="url(#hyperRay_BRF)" stroke-width="1.5" />
+      <line x1="60.69" y1="416.50" x2="244.28" y2="265.63" stroke="#000000" stroke-opacity="0.62" stroke-width="3.6" />
+      <line x1="60.69" y1="416.50" x2="244.28" y2="265.63" stroke="url(#hyperRay_BLF)" stroke-width="1.5" />
+      <line x1="327.09" y1="165.63" x2="260.27" y2="250.58" stroke="#000000" stroke-opacity="0.62" stroke-width="3.6" />
+      <line x1="327.09" y1="165.63" x2="260.27" y2="250.58" stroke="url(#hyperRay_TRF)" stroke-width="1.5" />
+    </g>
+
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <line x1="251.73" y1="244.41" x2="267.72" y2="246.37" stroke="#000000" stroke-opacity="0.72" stroke-width="2.0" />
+      <line x1="251.73" y1="244.41" x2="267.72" y2="246.37" stroke="#f2f2f2" stroke-opacity="0.98" stroke-width="1.0" />
+      <line x1="267.72" y1="246.37" x2="267.72" y2="263.38" stroke="#000000" stroke-opacity="0.72" stroke-width="2.0" />
+      <line x1="267.72" y1="246.37" x2="267.72" y2="263.38" stroke="#f2f2f2" stroke-opacity="0.98" stroke-width="1.0" />
+      <line x1="267.72" y1="263.38" x2="260.27" y2="267.59" stroke="#000000" stroke-opacity="0.72" stroke-width="2.0" />
+      <line x1="267.72" y1="263.38" x2="260.27" y2="267.59" stroke="#f2f2f2" stroke-opacity="0.98" stroke-width="1.0" />
+      <line x1="260.27" y1="267.59" x2="244.28" y2="265.63" stroke="#000000" stroke-opacity="0.72" stroke-width="2.0" />
+      <line x1="260.27" y1="267.59" x2="244.28" y2="265.63" stroke="#f2f2f2" stroke-opacity="0.98" stroke-width="1.0" />
+      <line x1="244.28" y1="265.63" x2="244.28" y2="248.62" stroke="#000000" stroke-opacity="0.72" stroke-width="2.0" />
+      <line x1="244.28" y1="265.63" x2="244.28" y2="248.62" stroke="#f2f2f2" stroke-opacity="0.98" stroke-width="1.0" />
+      <line x1="244.28" y1="248.62" x2="251.73" y2="244.41" stroke="#000000" stroke-opacity="0.72" stroke-width="2.0" />
+      <line x1="244.28" y1="248.62" x2="251.73" y2="244.41" stroke="#f2f2f2" stroke-opacity="0.98" stroke-width="1.0" />
+      <line x1="244.28" y1="248.62" x2="260.27" y2="250.58" stroke="#000000" stroke-opacity="0.72" stroke-width="2.0" />
+      <line x1="244.28" y1="248.62" x2="260.27" y2="250.58" stroke="#f2f2f2" stroke-opacity="0.98" stroke-width="1.0" />
+      <line x1="267.72" y1="246.37" x2="260.27" y2="250.58" stroke="#000000" stroke-opacity="0.72" stroke-width="2.0" />
+      <line x1="267.72" y1="246.37" x2="260.27" y2="250.58" stroke="#f2f2f2" stroke-opacity="0.98" stroke-width="1.0" />
+      <line x1="260.27" y1="267.59" x2="260.27" y2="250.58" stroke="#000000" stroke-opacity="0.72" stroke-width="2.0" />
+      <line x1="260.27" y1="267.59" x2="260.27" y2="250.58" stroke="#f2f2f2" stroke-opacity="0.98" stroke-width="1.0" />
+    </g>
+  </g>
+
+  <polygon points="184.91,62.80 451.31,95.50 451.31,379.07 327.09,449.20 60.69,416.50 60.69,132.93" fill="none" stroke="#3a3a3a" stroke-opacity="0.72" stroke-width="3.4" stroke-linejoin="round" />
+  <polygon points="184.91,62.80 451.31,95.50 451.31,379.07 327.09,449.20 60.69,416.50 60.69,132.93" fill="none" stroke="#f5f5f5" stroke-opacity="0.95" stroke-width="1.5" stroke-linejoin="round" />
+  <g stroke-linecap="round" fill="none">
+    <line x1="60.69" y1="132.93" x2="327.09" y2="165.63" stroke="#000000" stroke-opacity="0.55" stroke-width="5.2" />
+    <line x1="451.31" y1="95.50" x2="327.09" y2="165.63" stroke="#000000" stroke-opacity="0.55" stroke-width="5.2" />
+    <line x1="327.09" y1="449.20" x2="327.09" y2="165.63" stroke="#000000" stroke-opacity="0.55" stroke-width="5.4" />
+    <line x1="60.69" y1="132.93" x2="327.09" y2="165.63" stroke="url(#edgeTL)" stroke-width="2.2" />
+    <line x1="451.31" y1="95.50" x2="327.09" y2="165.63" stroke="url(#edgeTR)" stroke-width="2.2" />
+    <line x1="327.09" y1="449.20" x2="327.09" y2="165.63" stroke="url(#edgeBot)" stroke-width="2.4" />
+  </g>
+  <circle cx="327.09" cy="165.63" r="2.0" fill="#1e1e1e" fill-opacity="0.88" />
+</svg>

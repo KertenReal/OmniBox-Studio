@@ -1,0 +1,11 @@
+{
+  "name": "OmniBox Studio 1.1.0",
+  "short_name": "OmniBox",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06080f",
+  "theme_color": "#fa5c5c",
+  "icons": [
+    { "src": "/static/logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

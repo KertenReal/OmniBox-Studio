@@ -1,0 +1,98 @@
+{
+  "name": "omnibox-studio-ui",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "start": "electron .",
+    "app": "npm run build && electron ."
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "main": "electron-main.cjs",
+  "description": "OmniBox Studio - Evrensel Em\u00fclat\u00f6r & Sandbox",
+  "author": "OmniBox Studio",
+  "build": {
+    "appId": "com.omnibox.studio",
+    "productName": "OmniBox Studio",
+    "directories": {
+      "output": "../dist_releases/installers"
+    },
+    "files": [
+      "electron-main.cjs",
+      "electron-preload.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../orchestrator/dist_backend/omnibox-backend",
+        "to": "backend"
+      },
+      {
+        "from": "../orchestrator/static",
+        "to": "orchestrator/static"
+      }
+    ],
+    "win": {
+      "icon": "../orchestrator/static/logo.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "icon": "../orchestrator/static/logo.png",
+      "category": "Utility;Game;",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
