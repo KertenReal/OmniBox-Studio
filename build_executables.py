@@ -366,7 +366,9 @@ def configure_and_build_electron_packages() -> None:
     pkg = json.loads(pkg_p.read_text(encoding="utf-8"))
     pkg["version"] = "1.0.0"
     pkg["description"] = "OmniBox Studio - Evrensel Emülatör & Sandbox"
-    pkg["author"] = "OmniBox Studio"
+    pkg["name"] = "omnibox-studio"
+    pkg["homepage"] = "https://github.com/KertenReal/OmniBox-Studio"
+    pkg["author"] = "KertenReal <KertenReal@users.noreply.github.com>"
     pkg.setdefault("devDependencies", {})
     need_install = "electron-builder" not in pkg["devDependencies"]
     pkg["devDependencies"]["electron-builder"] = "^25.1.8"
@@ -390,6 +392,7 @@ def configure_and_build_electron_packages() -> None:
         },
         "linux": {
             "icon": "../orchestrator/static/logo.png",
+            "maintainer": "KertenReal <KertenReal@users.noreply.github.com>",
             "category": "Utility;Game;",
             "target": [
                 {"target": "AppImage", "arch": ["x64"]},

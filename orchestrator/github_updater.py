@@ -105,7 +105,7 @@ class GitHubUpdater:
         self.current_version = current_version
         self._lock = threading.Lock()
         self.state: dict[str, Any] = {
-            "repo": _detect_git_repo(self.project_root),
+            "repo": _detect_git_repo(self.project_root) or "KertenReal/OmniBox-Studio",
             "channel": "releases",
             "branch": "main",
             "auto_check": True,
@@ -130,7 +130,7 @@ class GitHubUpdater:
             except Exception:
                 pass
         if not self.state.get("repo"):
-            det = _detect_git_repo(self.project_root)
+            det = _detect_git_repo(self.project_root) or "KertenReal/OmniBox-Studio"
             if det:
                 self.state["repo"] = det
 
@@ -309,7 +309,7 @@ class GitHubUpdater:
                 latest_ver = top["tag"]
                 update_available = _is_newer_version(latest_ver, cur_ver)
                 if top["assets"]:
-                    pref_tok = "win" if os.name == "nt" else "linux"
+                    pref_tok = ".zip" if os.name == "nt" else ".tar.gz"
                     plat_asset = next((a for a in top["assets"] if pref_tok in str(a.get("name", "")).lower()), top["assets"][0])
                     dl_url = plat_asset["url"]
                     dl_kind = "asset"
