@@ -1,4 +1,4 @@
-# OmniBox Studio 1.0.3— Düzeltilmiş & Görsel Olarak Güçlendirilmiş Sürüm
+# OmniBox Studio 1.0.0— Düzeltilmiş & Görsel Olarak Güçlendirilmiş Sürüm
 
 ## Kurulum ve Çalıştırma
 1. Bu arşivi mevcut `OmniBoxStudio` klasörünüzün üzerine açın (veya temiz bir klasöre çıkarın).
