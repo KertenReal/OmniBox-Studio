@@ -5,6 +5,8 @@ import json
 import os
 import re
 import socket
+import time
+_DNS_CACHE: dict[str, tuple[float, list]] = {}
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Optional
@@ -81,7 +83,13 @@ def validate_public_http_url(raw_url: str) -> str:
         _check_ip(host)
     except ValueError:
         try:
-            infos = socket.getaddrinfo(host, None)
+            _now_d = time.monotonic(); _cached_d = _DNS_CACHE.get(host)
+            if _cached_d and (_now_d - _cached_d[0]) < 300.0:
+                infos = _cached_d[1]
+            else:
+                infos = socket.getaddrinfo(host, None)
+                if len(_DNS_CACHE) > 256: _DNS_CACHE.clear()
+                _DNS_CACHE[host] = (_now_d, infos)
         except socket.gaierror as exc:
             raise ItchClientError(f"Alan adı çözümlenemedi: {host}") from exc
         for info in infos:

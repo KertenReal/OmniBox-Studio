@@ -608,7 +608,7 @@ function renderShell(): void {
             <div class="stat-card"><div class="muted">Süre</div><div class="mono" id="stUp">0s</div></div>
           </div>
           <div class="local-split">
-            <div class="preview-wrap"><div class="preview-toolbar"><span class="muted">Canlı Önizleme</span><div class="preview-ctrls"><select id="selStreamFps" title="Önizleme Kare Hızı"><option value="10">10 FPS (Tasarruf)</option><option value="15">15 FPS (Normal)</option><option value="30">30 FPS (Akıcı)</option><option value="60">60 FPS (Oyun)</option></select><select id="selStreamQ" title="Önizleme Kalitesi"><option value="640x360">640×360</option><option value="860x520">860×520</option><option value="1280x720">1280×720</option></select><span class="pill cyan mono" id="streamFpsBadge">— FPS</span></div></div><div class="preview-box"><canvas id="localCanvas" style="display:none;"></canvas><span id="localHint" class="muted">Canlı pencere akışı</span></div></div>
+            <div class="preview-wrap"><div class="preview-toolbar"><span class="muted">Canlı Önizleme</span><div class="preview-ctrls"><select id="selStreamFps" title="Önizleme Kare Hızı"><option value="10">10 FPS (Tasarruf)</option><option value="15">15 FPS (Normal)</option><option value="30">30 FPS (Akıcı)</option><option value="60">60 FPS (Oyun)</option></select><select id="selStreamQ" title="Önizleme Kalitesi"><option value="640x360">640×360</option><option value="860x520">860×520</option><option value="1280x720">1280×720</option></select><button class="btn btn-sm mouse-mode-btn is-active" id="btnMouseLeft" title="Sol Tık">Sol</button><button class="btn btn-sm mouse-mode-btn" id="btnMouseRight" title="Sağ Tık">Sağ</button><span class="pill cyan mono" id="streamFpsBadge">— FPS</span></div></div><div class="preview-box"><canvas id="localCanvas" style="display:none;"></canvas><span id="localHint" class="muted">Canlı pencere akışı</span></div></div>
             <pre class="log-pre" id="localLogPre"></pre>
           </div>
         </div>
@@ -725,11 +725,16 @@ async function runInspect(autoLaunch = false): Promise<void> {
     try {
       const apiKey = byId<HTMLInputElement>("itchApiKeyInput")?.value.trim()
         || byId<HTMLInputElement>("itchApiKeyInputSettings")?.value.trim() || "";
-      inspectResult = await apiJson<InspectResult>("/api/inspect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, api_key: apiKey }),
-      });
+      const _ac = new AbortController();
+      const _at = window.setTimeout(() => _ac.abort(), 40000);
+      try {
+        inspectResult = await apiJson<InspectResult>("/api/inspect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, api_key: apiKey }),
+          signal: _ac.signal,
+        });
+      } finally { window.clearTimeout(_at); }
       if (loaderCard) loaderCard.style.display = "none";
       renderInspectCard(inspectResult);
       showToast(`Çözümlendi: ${inspectResult.title}`, "ok");
@@ -1114,13 +1119,59 @@ function startLocalLoops(): void {
   let _streamFpsT = performance.now();
   localStreamWs.binaryType = "arraybuffer";
   let busy = false;
-  canvas.onclick = (ev) => {
+  let mouseBtnMode: "left" | "right" = "left";
+  const bML = byId("btnMouseLeft");
+  const bMR = byId("btnMouseRight");
+  if (bML && bMR) {
+    bML.onclick = () => { mouseBtnMode = "left"; bML.classList.add("is-active"); bMR.classList.remove("is-active"); };
+    bMR.onclick = () => { mouseBtnMode = "right"; bMR.classList.add("is-active"); bML.classList.remove("is-active"); };
+  }
+  const sendMouse = (action: string, ev: MouseEvent | PointerEvent | WheelEvent, btn: "left" | "right" = mouseBtnMode, deltaY = 0) => {
     const r = canvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
+    const rx = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+    const ry = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
     fetch(`/api/session/${sid}/input`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind: "tap", rel_x: (ev.clientX - r.left) / r.width, rel_y: (ev.clientY - r.top) / r.height }),
+      body: JSON.stringify({ kind: "mouse", action, button: btn, rel_x: rx, rel_y: ry, delta_y: deltaY }),
     }).catch(() => {});
+  };
+  let _mDown = false;
+  let _lastMoveT = 0;
+  let _swipeStart: { x: number; y: number; t: number } | null = null;
+  canvas.oncontextmenu = (ev) => { ev.preventDefault(); sendMouse("right_click", ev, "right"); };
+  canvas.onpointerdown = (ev) => {
+    ev.preventDefault();
+    try { canvas.setPointerCapture(ev.pointerId); } catch {}
+    _mDown = true;
+    const b: "left" | "right" = ev.button === 2 ? "right" : mouseBtnMode;
+    const r = canvas.getBoundingClientRect();
+    _swipeStart = { x: (ev.clientX - r.left) / Math.max(1, r.width), y: (ev.clientY - r.top) / Math.max(1, r.height), t: performance.now() };
+    sendMouse("down", ev, b);
+  };
+  canvas.onpointermove = (ev) => {
+    const nowT = performance.now();
+    if (nowT - _lastMoveT < 33) return;
+    _lastMoveT = nowT;
+    if (_mDown || ev.pointerType === "mouse") sendMouse("move", ev, _mDown ? mouseBtnMode : "left");
+  };
+  canvas.onpointerup = (ev) => {
+    if (!_mDown) return;
+    _mDown = false;
+    const b: "left" | "right" = ev.button === 2 ? "right" : mouseBtnMode;
+    try { canvas.releasePointerCapture(ev.pointerId); } catch {}
+    sendMouse("up", ev, b);
+    _swipeStart = null;
+  };
+  canvas.onpointercancel = (ev) => {
+    if (!_mDown) return;
+    _mDown = false;
+    sendMouse("up", ev, mouseBtnMode);
+    _swipeStart = null;
+  };
+  canvas.onwheel = (ev) => {
+    ev.preventDefault();
+    sendMouse("wheel", ev, "left", ev.deltaY);
   };
   localStreamWs.onmessage = async (ev) => {
     if (busy || document.hidden || !(ev.data instanceof ArrayBuffer)) return;
@@ -1718,22 +1769,54 @@ function wireEvents(): void {
     showToast(`Tarama: ${r.verdict.toUpperCase()}`, cls === "err" ? "err" : cls === "warn" ? "warn" : "ok");
   });
 
+  const activePadPointers = new Map<number, string>();
+  const dispatchPadKey = (key: string, down: boolean) => {
+    if (!currentSession) return;
+    const codeMap: Record<string, string> = {
+      ArrowUp: "ArrowUp", ArrowDown: "ArrowDown", ArrowLeft: "ArrowLeft", ArrowRight: "ArrowRight",
+      Enter: "Enter", Shift: "ShiftLeft", " ": "Space", z: "KeyZ", x: "KeyX", a: "KeyA", b: "KeyB",
+    };
+    const kcMap: Record<string, number> = {
+      ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39,
+      Enter: 13, Shift: 16, " ": 32, z: 90, x: 88, a: 65, b: 66,
+    };
+    if (currentSession.kind === "browser") {
+      const ifr = byId<HTMLIFrameElement>("playerIframe");
+      const cw = ifr?.contentWindow;
+      cw?.postMessage({ type: "retro_key", key, down }, "*");
+      try {
+        if (cw?.document) {
+          const ev = new KeyboardEvent(down ? "keydown" : "keyup", {
+            key, code: codeMap[key] || key, keyCode: kcMap[key] || 0, which: kcMap[key] || 0, bubbles: true, cancelable: true,
+          });
+          (cw.document.activeElement || cw.document.body || cw.document).dispatchEvent(ev);
+        }
+      } catch {}
+    } else {
+      fetch(`/api/session/${currentSession.session_id}/input`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "key", key, down }),
+      }).catch(() => {});
+    }
+  };
   document.querySelectorAll<HTMLButtonElement>(".vpad-btn").forEach((btn) => {
     const key = btn.dataset.key || "";
-    const send = (down: boolean) => {
-      if (!currentSession) return;
-      if (currentSession.kind === "browser") {
-        byId<HTMLIFrameElement>("playerIframe")!.contentWindow?.postMessage({ type: "retro_key", key, down }, "*");
-      } else {
-        fetch(`/api/session/${currentSession.session_id}/input`, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind: "key", key, down }),
-        }).catch(() => {});
-      }
+    btn.onpointerdown = (e) => {
+      e.preventDefault();
+      try { btn.setPointerCapture(e.pointerId); } catch {}
+      activePadPointers.set(e.pointerId, key);
+      btn.classList.add("is-pressed");
+      dispatchPadKey(key, true);
     };
-    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); send(true); });
-    btn.addEventListener("pointerup", (e) => { e.preventDefault(); send(false); });
-    btn.addEventListener("pointercancel", () => send(false));
+    const release = (e: PointerEvent) => {
+      if (!activePadPointers.has(e.pointerId)) return;
+      const k = activePadPointers.get(e.pointerId)!;
+      activePadPointers.delete(e.pointerId);
+      btn.classList.remove("is-pressed");
+      dispatchPadKey(k, false);
+    };
+    btn.onpointerup = release;
+    btn.onpointercancel = release;
   });
 }
 

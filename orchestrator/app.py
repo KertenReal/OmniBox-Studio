@@ -61,6 +61,7 @@ from global_hotkeys import (
     capture_hwnd_bmp,
     release_cursor_and_focus_omnibox,
     send_click_to_hwnd,
+    send_mouse_to_hwnd,
     send_key_to_hwnd,
 )
 
@@ -368,11 +369,17 @@ class HotkeyConfigRequest(BaseModel):
 
 
 class SessionInputRequest(BaseModel):
-    kind: str = "key"  # key | tap
+    kind: str = "key"  # key | tap | mouse | swipe
     key: str = ""
     down: bool = True
+    action: str = "click"  # move | down | up | click | right_click | wheel
+    button: str = "left"   # left | right | middle
+    delta_y: float = 0.0
     rel_x: float = 0.5
     rel_y: float = 0.5
+    rel_x2: float = 0.5
+    rel_y2: float = 0.5
+    duration_ms: int = 180
 
 
 class SecurityScanRequest(BaseModel):
@@ -987,17 +994,32 @@ async def api_session_input(session_id: str, req: SessionInputRequest):
     if not sess:
         raise HTTPException(status_code=404, detail="Oturum bulunamadı.")
     if sess.kind == "local-android":
-        if req.kind == "tap":
-            ok = await asyncio.to_thread(android_vm.send_tap, req.rel_x, req.rel_y)
+        if req.kind == "swipe":
+            ok = await asyncio.to_thread(android_vm.send_swipe, req.rel_x, req.rel_y, req.rel_x2, req.rel_y2, req.duration_ms)
+        elif req.kind in ("tap", "mouse"):
+            if req.action == "wheel":
+                dy = 0.25 if req.delta_y < 0 else -0.25
+                ok = await asyncio.to_thread(android_vm.send_swipe, req.rel_x, req.rel_y, req.rel_x, max(0.05, min(0.95, req.rel_y + dy)), 160)
+            elif req.action == "right_click":
+                ok = await asyncio.to_thread(android_vm.send_keyevent, "Back")
+            else:
+                ok = await asyncio.to_thread(android_vm.send_tap, req.rel_x, req.rel_y)
         else:
             ok = await asyncio.to_thread(android_vm.send_keyevent, req.key) if req.down else True
         return {"ok": ok}
 
     hwnd = await asyncio.to_thread(manager.get_session_hwnd, session_id)
-    if not hwnd:
+    if not hwnd and os.name == "nt":
         return {"ok": False}
-    if req.kind == "tap":
-        ok = await asyncio.to_thread(send_click_to_hwnd, hwnd, req.rel_x, req.rel_y)
+    if req.kind in ("tap", "mouse"):
+        act = "click" if req.kind == "tap" else req.action
+        ok = await asyncio.to_thread(send_mouse_to_hwnd, hwnd, act, req.rel_x, req.rel_y, req.button, req.delta_y)
+    elif req.kind == "swipe":
+        ok = await asyncio.to_thread(send_mouse_to_hwnd, hwnd, "down", req.rel_x, req.rel_y, "left", 0.0)
+        await asyncio.sleep(0.03)
+        await asyncio.to_thread(send_mouse_to_hwnd, hwnd, "move", req.rel_x2, req.rel_y2, "left", 0.0)
+        await asyncio.sleep(0.03)
+        await asyncio.to_thread(send_mouse_to_hwnd, hwnd, "up", req.rel_x2, req.rel_y2, "left", 0.0)
     else:
         ok = await asyncio.to_thread(send_key_to_hwnd, hwnd, req.key, req.down)
     return {"ok": ok}
@@ -1432,13 +1454,18 @@ async def api_clear_one_cache(cache_key: str):
 async def api_inspect(req: InspectRequest):
     api_key = _resolve_and_save_secret("itch_api_key", req.api_key, "ITCH_API_KEY")
     try:
-        res = await inspect_game(
-            req.url,
-            api_key=api_key,
-            docker_available=manager.docker_available,
-            host_os=os.name,
+        res = await asyncio.wait_for(
+            inspect_game(
+                req.url,
+                api_key=api_key,
+                docker_available=manager.docker_available,
+                host_os=os.name,
+            ),
+            timeout=35.0,
         )
         return JSONResponse(res.to_dict())
+    except asyncio.TimeoutError as exc:
+        raise HTTPException(status_code=504, detail="Site yanıt vermedi (35 sn zaman aşımı). Tekrar deneyin.") from exc
     except ItchClientError as exc:
         manager.diagnostics.record("RUNTIME_ERROR", "URL İnceleme Hatası", str(exc), severity="warn", context={"url": req.url})
         raise HTTPException(status_code=400, detail=str(exc)) from exc

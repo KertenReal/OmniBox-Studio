@@ -293,6 +293,8 @@ class AndroidVMManager:
         self._cached_scan: Optional[dict[str, Any]] = None
         self._cached_scan_at: float = 0.0
         self.is_paused = False
+        self._cached_wm_size: tuple[int, int] = (1280, 720)
+        self._cached_wm_at: float = 0.0
 
     def _auto_resources(self) -> tuple[int, int]:
         logical = os.cpu_count() or 2
@@ -1104,7 +1106,7 @@ class AndroidVMManager:
             "ArrowLeft": "21", "left": "21", "ArrowRight": "22", "right": "22",
             "Enter": "66", "start": "108", "Shift": "109", "select": "109",
             "z": "97", "b": "97", "x": "96", "a": "96", " ": "62", "y": "99",
-            "Back": "4", "Escape": "4",
+            "Back": "4", "Escape": "4", "Home": "3", "Tab": "61", "a": "29", "b": "30", "w": "51", "s": "47", "d": "32",
         }
         kc = keymap.get(key) or keymap.get(key.lower())
         if not kc:
@@ -1115,21 +1117,51 @@ class AndroidVMManager:
         except Exception:
             return False
 
+    def _get_wm_size(self, adb: str, serial: str) -> tuple[int, int]:
+        now = time.monotonic()
+        if (now - self._cached_wm_at) < 30.0 and self._cached_wm_size[0] > 0:
+            return self._cached_wm_size
+        try:
+            r = subprocess.run([adb, "-s", serial, "shell", "wm", "size"], capture_output=True, text=True, timeout=2, creationflags=_WIN_FLAGS)
+            m = re.search(r"(\d+)x(\d+)", r.stdout or "")
+            if m:
+                self._cached_wm_size = (int(m.group(1)), int(m.group(2)))
+                self._cached_wm_at = now
+        except Exception:
+            pass
+        return self._cached_wm_size
+
     def send_tap(self, rel_x: float, rel_y: float) -> bool:
         adb = self._get_adb()
         serial = self.get_running_serial()
         if not adb or not serial:
             return False
         try:
-            r = subprocess.run([adb, "-s", serial, "shell", "wm", "size"], capture_output=True, text=True, timeout=2, creationflags=_WIN_FLAGS)
-            m = re.search(r"(\d+)x(\d+)", r.stdout or "")
-            w, h = (int(m.group(1)), int(m.group(2))) if m else (1280, 720)
-            tx = max(0, min(w - 1, int(rel_x * w)))
-            ty = max(0, min(h - 1, int(rel_y * h)))
+            w, h = self._get_wm_size(adb, serial)
+            tx = max(0, min(w - 1, int(max(0.0, min(1.0, rel_x)) * w)))
+            ty = max(0, min(h - 1, int(max(0.0, min(1.0, rel_y)) * h)))
             subprocess.Popen([adb, "-s", serial, "shell", "input", "tap", str(tx), str(ty)], creationflags=_WIN_FLAGS)
             return True
         except Exception:
             return False
+
+    def send_swipe(self, x1: float, y1: float, x2: float, y2: float, duration_ms: int = 180) -> bool:
+        adb = self._get_adb()
+        serial = self.get_running_serial()
+        if not adb or not serial:
+            return False
+        try:
+            w, h = self._get_wm_size(adb, serial)
+            px1 = max(0, min(w - 1, int(max(0.0, min(1.0, x1)) * w)))
+            py1 = max(0, min(h - 1, int(max(0.0, min(1.0, y1)) * h)))
+            px2 = max(0, min(w - 1, int(max(0.0, min(1.0, x2)) * w)))
+            py2 = max(0, min(h - 1, int(max(0.0, min(1.0, y2)) * h)))
+            dur = max(60, min(1500, int(duration_ms or 180)))
+            subprocess.Popen([adb, "-s", serial, "shell", "input", "swipe", str(px1), str(py1), str(px2), str(py2), str(dur)], creationflags=_WIN_FLAGS)
+            return True
+        except Exception:
+            return False
+
 
     def get_active_hwnds(self) -> list[int]:
         pids = set(self._vm_pids())

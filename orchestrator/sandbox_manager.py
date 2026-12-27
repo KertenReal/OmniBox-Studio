@@ -1824,12 +1824,5 @@ class SandboxManager:
         return True
 
     async def reap_expired(self) -> None:
-        now = time.monotonic()
-        expired = []
-        for sid, s in list(self.sessions.items()):
-            if s.is_frozen or self.is_local_alive(sid) or s.container_id:
-                continue
-            if (now - s.last_activity > self.idle_ttl) or (now - s.created_at > self.max_ttl):
-                expired.append(sid)
-        for sid in expired:
-            await self.destroy_session(sid)
+        # Oturumlar ve tarama yetenegi yalnizca kullanici kapattiginda sonlanir.
+        return

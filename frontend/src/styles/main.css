@@ -488,3 +488,32 @@ body.touch-mode .sess-bar > div { flex-shrink: 0; }
 }
 .preview-ctrls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .preview-ctrls select { width: auto; padding: 4px 8px; font-size: 11.8px; border-radius: 7px; }
+
+/* omnibox_graphics_and_controls_polish */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid rgba(56, 189, 248, 0.55);
+  outline-offset: 1px;
+}
+.card {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.055) !important;
+}
+.preview-box canvas { touch-action: none; user-select: none; }
+.mouse-mode-btn.is-active {
+  border-color: rgba(56, 189, 248, 0.55) !important;
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: #e0f2fe !important;
+}
+.vpad-btn {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  transition: transform 0.06s ease, background 0.06s ease;
+}
+.vpad-btn.is-pressed {
+  transform: scale(0.92);
+  background: rgba(244, 244, 245, 0.92) !important;
+  color: #09090b !important;
+}
+.tab-sec { content-visibility: auto; }
