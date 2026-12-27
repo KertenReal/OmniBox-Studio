@@ -1196,7 +1196,7 @@ class AndroidVMManager:
         boot_txt = ""
         if boot_log.is_file():
             try:
-                boot_txt = "\n".join(boot_log.read_text(encoding="utf-8", errors="replace").splitlines()[-30:])
+                with boot_log.open("rb") as _bf: _bf.seek(max(0, boot_log.stat().st_size - 65536)); boot_txt = "\n".join(_bf.read().decode("utf-8", errors="replace").splitlines()[-30:])
             except Exception:
                 pass
 

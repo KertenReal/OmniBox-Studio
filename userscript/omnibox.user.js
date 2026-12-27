@@ -5,6 +5,10 @@
 // @description  itch.io oyunlarını tek tıkla OmniBox Studio içinde açar
 // @match        https://*.itch.io/*
 // @match        https://itch.io/*
+// @match        https://gamejolt.com/games/*
+// @match        https://www.gamejolt.com/games/*
+// @match        https://www.newgrounds.com/portal/view/*
+// @match        https://newgrounds.com/portal/view/*
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
@@ -18,7 +22,7 @@
     const next = prompt("OmniBox Studio adresini girin:", cur);
     if (next && next.trim()) GM_setValue("sandbox_server", next.trim().replace(/\/+$/, ""));
   });
-  const isGamePage = !!document.querySelector('meta[name="itch:path"][content^="games/"]');
+  const isGamePage = !!document.querySelector('meta[name="itch:path"][content^="games/"]') || /gamejolt\.com\/games\//.test(location.href) || /newgrounds\.com\/portal\/view\//.test(location.href);
   if (!isGamePage) return;
   const targetContainer =
     document.querySelector(".game_buy_widget .buy_row") ||

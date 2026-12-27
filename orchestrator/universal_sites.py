@@ -188,7 +188,7 @@ async def _inspect_gitlab(url: str, validate_fn) -> dict[str, Any]:
     async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, follow_redirects=True, timeout=20.0) as client:
         r_proj = await client.get(f"{origin}/api/v4/projects/{proj_enc}")
         if r_proj.status_code == 200:
-            pj = r_proj.json()
+            pj = r_proj.json() if isinstance(r_proj.json(), dict) else {} if isinstance(r_proj.json(), dict) else {}
             title = pj.get("name_with_namespace") or pj.get("name") or title
             desc = (pj.get("description") or "")[:260]
 
@@ -465,7 +465,7 @@ async def _inspect_archive_org(url: str, validate_fn) -> dict[str, Any]:
         r = await client.get(f"https://archive.org/metadata/{quote(ident)}")
         if r.status_code != 200:
             return {"source_kind": "archive", "title": ident, "uploads": [], "notice": f"Archive.org kaydı okunamadı (HTTP {r.status_code})."}
-        data = r.json() or {}
+        raw_ia = r.json(); data = raw_ia if isinstance(raw_ia, dict) else {}
 
     files = data.get("files") or []
     if not files:
@@ -614,7 +614,7 @@ async def _inspect_zenodo(url: str, validate_fn) -> dict[str, Any]:
         r = await client.get(f"https://zenodo.org/api/records/{rec_id}")
         if r.status_code != 200:
             return {"source_kind": "zenodo", "title": f"Zenodo {rec_id}", "uploads": [], "notice": f"Zenodo kaydı okunamadı (HTTP {r.status_code})."}
-        data = r.json()
+        raw_zd = r.json(); data = raw_zd if isinstance(raw_zd, dict) else {}
     meta = data.get("metadata") or {}
     uploads: list[dict[str, Any]] = []
     for idx, f in enumerate(data.get("files") or []):
@@ -645,7 +645,7 @@ async def _inspect_pypi(url: str, validate_fn) -> dict[str, Any]:
         r = await client.get(f"https://pypi.org/pypi/{quote(pkg)}/json")
         if r.status_code != 200:
             return {"source_kind": "pypi", "title": pkg, "uploads": [], "notice": f"PyPI paketi bulunamadı (HTTP {r.status_code})."}
-        data = r.json()
+        raw_pp = r.json(); data = raw_pp if isinstance(raw_pp, dict) else {}
     info = data.get("info") or {}
     ver = info.get("version") or ""
     uploads: list[dict[str, Any]] = []
@@ -683,7 +683,7 @@ async def _inspect_npm(url: str, validate_fn) -> dict[str, Any]:
         r = await client.get(f"https://registry.npmjs.org/{quote(pkg, safe='@/')}")
         if r.status_code != 200:
             return {"source_kind": "npm", "title": pkg, "uploads": [], "notice": f"npm paketi bulunamadı (HTTP {r.status_code})."}
-        data = r.json()
+        raw_np = r.json(); data = raw_np if isinstance(raw_np, dict) else {}
     latest = (data.get("dist-tags") or {}).get("latest") or ""
     ver_obj = (data.get("versions") or {}).get(latest) or {}
     dist = ver_obj.get("dist") or {}

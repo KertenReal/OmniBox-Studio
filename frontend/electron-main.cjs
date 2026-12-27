@@ -10,7 +10,7 @@ let pyProc = null;
 let serverUrl = 'http://127.0.0.1:8080';
 
 if (process.platform === 'win32') {
-  app.setAppUserModelId('OmniBox.Studio.1.0.0');
+  app.setAppUserModelId('OmniBox.Studio.1.0.3');
 }
 
 function resolveOrchDir() {
@@ -155,7 +155,13 @@ function createWindow() {
     },
   });
 
-  win.loadURL(serverUrl);
+  const _isTouchBuild = process.argv.includes('--touch') || fs.existsSync(path.join(resolveOrchDir(), 'touch_default.flag'));
+  if (process.platform === 'linux') {
+    app.commandLine.appendSwitch('touch-events', 'enabled');
+    app.commandLine.appendSwitch('enable-pinch');
+    app.commandLine.appendSwitch('ignore-gpu-blocklist');
+  }
+  win.loadURL(_isTouchBuild ? serverUrl + '/?touch=1' : serverUrl);
   win.once('ready-to-show', () => win && win.show());
   win.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
@@ -187,6 +193,84 @@ ipcMain.handle('win:setSize', (e, width, height) => {
   w.setSize(Math.max(960, Number(width) || 1380), Math.max(620, Number(height) || 870));
   w.center();
 });
+
+
+let _dragState = null;
+let _resizeState = null;
+
+ipcMain.on('win:dragStart', (e) => {
+  const w = getWin(e);
+  if (!w) return;
+  const { screen } = require('electron');
+  const cur = screen.getCursorScreenPoint();
+  if (w.isMaximized()) {
+    const bOld = w.getBounds();
+    w.unmaximize();
+    const bNew = w.getBounds();
+    const ratio = (cur.x - bOld.x) / Math.max(1, bOld.width);
+    const nx = Math.round(cur.x - ratio * bNew.width);
+    const ny = Math.round(cur.y - 18);
+    w.setBounds({ x: nx, y: ny, width: bNew.width, height: bNew.height });
+  }
+  const b = w.getBounds();
+  _dragState = { cx: cur.x, cy: cur.y, x: b.x, y: b.y, w: b.width, h: b.height };
+});
+
+ipcMain.on('win:dragMove', (e) => {
+  if (!_dragState) return;
+  const w = getWin(e);
+  if (!w) return;
+  const { screen } = require('electron');
+  const cur = screen.getCursorScreenPoint();
+  const dx = cur.x - _dragState.cx;
+  const dy = cur.y - _dragState.cy;
+  w.setBounds({
+    x: Math.round(_dragState.x + dx),
+    y: Math.round(_dragState.y + dy),
+    width: Math.round(_dragState.w),
+    height: Math.round(_dragState.h),
+  });
+});
+
+ipcMain.on('win:dragEnd', () => { _dragState = null; });
+
+ipcMain.on('win:resizeStart', (e, edge) => {
+  const w = getWin(e);
+  if (!w || w.isMaximized()) return;
+  const { screen } = require('electron');
+  const cur = screen.getCursorScreenPoint();
+  const b = w.getBounds();
+  _resizeState = { edge: String(edge || 'se'), cx: cur.x, cy: cur.y, l: b.x, t: b.y, r: b.x + b.width, b: b.y + b.height };
+});
+
+ipcMain.on('win:resizeMove', (e) => {
+  if (!_resizeState) return;
+  const w = getWin(e);
+  if (!w) return;
+  const { screen } = require('electron');
+  const cur = screen.getCursorScreenPoint();
+  const dx = cur.x - _resizeState.cx;
+  const dy = cur.y - _resizeState.cy;
+  const edge = _resizeState.edge;
+  const minW = 960;
+  const minH = 620;
+  let l = _resizeState.l;
+  let t = _resizeState.t;
+  let r = _resizeState.r;
+  let b = _resizeState.b;
+  if (edge.includes('w')) l = Math.min(r - minW, l + dx);
+  if (edge.includes('e')) r = Math.max(l + minW, r + dx);
+  if (edge.includes('n')) t = Math.min(b - minH, t + dy);
+  if (edge.includes('s')) b = Math.max(t + minH, b + dy);
+  w.setBounds({
+    x: Math.round(l),
+    y: Math.round(t),
+    width: Math.round(r - l),
+    height: Math.round(b - t),
+  });
+});
+
+ipcMain.on('win:resizeEnd', () => { _resizeState = null; });
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {

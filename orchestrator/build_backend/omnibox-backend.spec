@@ -2,11 +2,11 @@
 
 
 a = Analysis(
-    ['C:/Users/brkelms/Downloads/OmniBoxStudio/orchestrator/app.py'],
-    pathex=['C:/Users/brkelms/Downloads/OmniBoxStudio/orchestrator'],
+    ['C:\\Users\\brkelms\\Downloads\\OmniBoxStudio\\orchestrator\\app.py'],
+    pathex=['C:\\Users\\brkelms\\Downloads\\OmniBoxStudio\\orchestrator'],
     binaries=[],
-    datas=[('C:/Users/brkelms/Downloads/OmniBoxStudio/orchestrator/static', 'static')],
-    hiddenimports=['android_bridge', 'android_runtime', 'android_vm', 'apk_sites', 'universal_sites', 'github_updater', 'global_hotkeys', 'diagnostics', 'inspector', 'itch_client', 'security_scanner', 'settings_store', 'sandbox_manager', 'uvicorn.logging', 'uvicorn.loops.auto', 'uvicorn.protocols.http.auto', 'uvicorn.protocols.websockets.auto', 'uvicorn.lifespan.on', 'multipart', 'py7zr', 'psutil', 'bs4', 'httpx', 'websockets', 'docker'],
+    datas=[('C:\\Users\\brkelms\\Downloads\\OmniBoxStudio\\orchestrator\\static', 'static')],
+    hiddenimports=['uvicorn.logging', 'uvicorn.loops.auto', 'uvicorn.protocols.http.auto', 'uvicorn.protocols.websockets.auto', 'uvicorn.lifespan.on', 'multipart', 'py7zr', 'psutil', 'bs4', 'httpx', 'websockets', 'docker', 'android_bridge', 'android_runtime', 'android_vm', 'apk_sites', 'diagnostics', 'game_sites', 'github_updater', 'global_hotkeys', 'inspector', 'itch_client', 'sandbox_manager', 'security_scanner', 'settings_store', 'universal_sites'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -32,7 +32,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['C:/Users/brkelms/Downloads/OmniBoxStudio/orchestrator/static/logo.ico'],
+    icon=['C:\\Users\\brkelms\\Downloads\\OmniBoxStudio\\orchestrator\\static\\logo.ico'],
 )
 coll = COLLECT(
     exe,

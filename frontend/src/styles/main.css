@@ -448,3 +448,43 @@ button svg { pointer-events: none; }
   margin: 0; font-family: var(--mono); font-size: 11.5px; color: #cbd5e1;
   white-space: pre-wrap; max-height: 150px; overflow-y: auto;
 }
+
+/* IPC Pencere Surukleme & 8-Kenar Boyutlandirma (Zero -webkit-app-region conflict) */
+body.ipc-window-mode .titlebar-drag-area { -webkit-app-region: no-drag !important; cursor: move; }
+body.ipc-window-mode .win-edge { display: block !important; position: fixed; z-index: 9998; -webkit-app-region: no-drag !important; }
+body.ipc-window-mode .edge-n  { top: 0; left: 10px; right: 10px; height: 6px; cursor: n-resize; }
+body.ipc-window-mode .edge-s  { bottom: 0; left: 10px; right: 10px; height: 6px; cursor: s-resize; }
+body.ipc-window-mode .edge-w  { top: 10px; bottom: 10px; left: 0; width: 6px; cursor: w-resize; }
+body.ipc-window-mode .edge-e  { top: 10px; bottom: 10px; right: 0; width: 6px; cursor: e-resize; }
+body.ipc-window-mode .edge-nw { top: 0; left: 0; width: 11px; height: 11px; cursor: nw-resize; }
+body.ipc-window-mode .edge-ne { top: 0; right: 0; width: 11px; height: 11px; cursor: ne-resize; }
+body.ipc-window-mode .edge-sw { bottom: 0; left: 0; width: 11px; height: 11px; cursor: sw-resize; }
+body.ipc-window-mode .edge-se { bottom: 0; right: 0; width: 11px; height: 11px; cursor: se-resize; }
+.prog-fill { transition: width 0.06s linear !important; }
+
+/* omnibox_pardus_fe_header_fix */
+.header-wrap, .header-titlebar, .header-toolbar, .sess-bar, .rt-bar {
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+}
+.stage, .workspace, #playerIframe, .local-stage {
+  min-height: 0 !important;
+}
+body.touch-mode .sess-bar {
+  min-height: 58px;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: none;
+}
+body.touch-mode .sess-bar::-webkit-scrollbar { display: none; }
+body.touch-mode .sess-bar > div { flex-shrink: 0; }
+
+/* Canli On Gorunum FPS & Kalite Cubugu */
+.preview-wrap { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.preview-wrap .preview-box { flex: 1; min-height: 220px; }
+.preview-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 6px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border);
+}
+.preview-ctrls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.preview-ctrls select { width: auto; padding: 4px 8px; font-size: 11.8px; border-radius: 7px; }

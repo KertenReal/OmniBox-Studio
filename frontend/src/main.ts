@@ -60,6 +60,8 @@ const ENGINE_CARDS: Array<{ name: string; slug: string; desc: string }> = [
   { name: "Docker Engine", slug: "docker", desc: "Konteyner İzolasyonu" },
   { name: "7-Zip & Evrensel Arşiv", slug: "7zip", desc: "7Z, RAR, ZIP, TAR, MSI, NSIS" },
   { name: "Itch.io", slug: "itchdotio", desc: "Doğrudan & API Entegrasyonu" },
+  { name: "Game Jolt", slug: "gamejolt", desc: "Oyun Sayfası & Build Çözücü" },
+  { name: "Newgrounds", slug: "newgrounds", desc: "Portal Oyunları (SWF / HTML5)" },
   { name: "GitHub Releases", slug: "github", desc: "Sürüm & Repo Çözücü" },
   { name: "GitLab & Codeberg", slug: "gitlab", desc: "Release & Kaynak Arşivleri" },
   { name: "F-Droid", slug: "fdroid", desc: "Açık Kaynak Android Deposu" },
@@ -217,6 +219,7 @@ function byId<T extends HTMLElement = HTMLElement>(id: string): T | null {
 function showToast(msg: string, kind: ToastKind = "info"): void {
   const stack = byId("toastStack");
   if (!stack) return;
+  while (stack.children.length >= 4) stack.firstElementChild?.remove();
   const el = document.createElement("div");
   el.className = `toast ${kind}`;
   el.textContent = msg;
@@ -262,7 +265,7 @@ function renderShell(): void {
           <img class="brand-logo" src="/static/logo.svg" alt="OmniBox" />
           <div class="brand-title-row">
             <span class="brand-title">OmniBox Studio</span>
-            <span class="pill ver" id="hdrVer">1.0.0</span>
+            <span class="pill ver" id="hdrVer">1.0.3</span>
           </div>
         </div>
         <div class="win-ctrls">
@@ -298,7 +301,7 @@ function renderShell(): void {
         <section class="tab-sec" id="sec-url">
           <div class="card">
             <h2 class="card-title">Herhangi Bir URL, Web, Oyun veya Uygulama Aç</h2>
-            <div class="muted">Excalidraw, Photopea gibi canlı web uygulamaları, Google Play, APKPure/F-Droid Android paketleri, itch.io, GitHub Releases veya doğrudan dosya linklerini yapıştırın.</div>
+            <div class="muted">Excalidraw, Photopea gibi canlı web uygulamaları, Google Play, APKPure/F-Droid Android paketleri, itch.io, Game Jolt, Newgrounds (oyun), GitHub Releases veya doğrudan dosya linklerini yapıştırın.</div>
 
             <div class="url-bar">
               <input type="text" id="inpUrl" placeholder="URL veya paket kısayolu (ör. scoop:7zip, pypi:pygame, winget:VideoLAN)..." />
@@ -605,7 +608,7 @@ function renderShell(): void {
             <div class="stat-card"><div class="muted">Süre</div><div class="mono" id="stUp">0s</div></div>
           </div>
           <div class="local-split">
-            <div class="preview-box"><canvas id="localCanvas" style="display:none;"></canvas><span id="localHint" class="muted">Canlı pencere akışı</span></div>
+            <div class="preview-wrap"><div class="preview-toolbar"><span class="muted">Canlı Önizleme</span><div class="preview-ctrls"><select id="selStreamFps" title="Önizleme Kare Hızı"><option value="10">10 FPS (Tasarruf)</option><option value="15">15 FPS (Normal)</option><option value="30">30 FPS (Akıcı)</option><option value="60">60 FPS (Oyun)</option></select><select id="selStreamQ" title="Önizleme Kalitesi"><option value="640x360">640×360</option><option value="860x520">860×520</option><option value="1280x720">1280×720</option></select><span class="pill cyan mono" id="streamFpsBadge">— FPS</span></div></div><div class="preview-box"><canvas id="localCanvas" style="display:none;"></canvas><span id="localHint" class="muted">Canlı pencere akışı</span></div></div>
             <pre class="log-pre" id="localLogPre"></pre>
           </div>
         </div>
@@ -890,6 +893,7 @@ async function launchSelectedUrl(): Promise<void> {
   showToast("İndirme ve hazırlık başlatıldı...", "info");
   if (activeJobEs) activeJobEs.close();
   activeJobEs = new EventSource(`/api/jobs/${job_id}/events`);
+  activeJobEs.onerror = () => { activeJobEs?.close(); activeJobEs = null; };
   activeJobEs.onmessage = (ev) => {
     const d = JSON.parse(ev.data) as {
       stage: string;
@@ -904,11 +908,11 @@ async function launchSelectedUrl(): Promise<void> {
     };
     updateJobSteps(d.stage);
     byId("jobMsg")!.textContent = d.message || "";
-    byId("jobPct")!.textContent = `${Math.round(d.percent || 0)}%`;
+    byId("jobPct")!.textContent = `${Number(d.percent || 0).toFixed(1)}%`;
     byId("jobFill")!.style.width = `${d.percent || 0}%`;
     const parts: string[] = [];
-    if (d.speed_mbps) parts.push(`${d.speed_mbps} MB/s`);
-    if (d.eta_sec != null) parts.push(`Kalan: ${d.eta_sec}s`);
+    if (d.speed_mbps) parts.push(`${Number(d.speed_mbps).toFixed(2)} MB/s`);
+    if (d.eta_sec != null) parts.push(`Kalan: ${Number(d.eta_sec).toFixed(1)}s`);
     if (d.downloaded_bytes) {
       parts.push(`${fmtSize(d.downloaded_bytes)}${d.total_bytes ? " / " + fmtSize(d.total_bytes) : ""}`);
     }
@@ -1040,7 +1044,7 @@ function startLocalLoops(): void {
   if (!currentSession) return;
   const sid = currentSession.session_id;
   localStatsTimer = window.setInterval(async () => {
-    if (!currentSession) return;
+    if (!currentSession || document.hidden) return;
     try {
       const s = await apiJson<LocalStats>(`/api/session/${sid}/stats`);
       byId("stStatus")!.textContent = s.running ? (s.frozen ? "Donduruldu" : "Çalışıyor") : (s.crashed ? "Çöktü" : "Kapalı");
@@ -1086,7 +1090,28 @@ function startLocalLoops(): void {
   const canvas = byId<HTMLCanvasElement>("localCanvas")!;
   const hint = byId("localHint")!;
   const proto = location.protocol === "https:" ? "wss:" : "ws:";
-  localStreamWs = new WebSocket(`${proto}//${location.host}/ws/window-stream/${sid}`);
+  const savedFps = localStorage.getItem("omnibox_stream_fps") || "15";
+  const savedQ = localStorage.getItem("omnibox_stream_q") || "860x520";
+  const fpsEl = byId<HTMLSelectElement>("selStreamFps");
+  const qEl = byId<HTMLSelectElement>("selStreamQ");
+  if (fpsEl) fpsEl.value = savedFps;
+  if (qEl) qEl.value = savedQ;
+  const sendStreamCfg = () => {
+    const f = Number(byId<HTMLSelectElement>("selStreamFps")?.value || 15);
+    const q = byId<HTMLSelectElement>("selStreamQ")?.value || "860x520";
+    const [mw, mh] = q.split("x").map(Number);
+    try { localStorage.setItem("omnibox_stream_fps", String(f)); localStorage.setItem("omnibox_stream_q", q); } catch {}
+    if (localStreamWs && localStreamWs.readyState === WebSocket.OPEN) {
+      localStreamWs.send(JSON.stringify({ type: "config", fps: f, max_w: mw || 860, max_h: mh || 520 }));
+    }
+    showToast(`Önizleme: ${f} FPS • ${q}`, "info");
+  };
+  if (fpsEl) fpsEl.onchange = sendStreamCfg;
+  if (qEl) qEl.onchange = sendStreamCfg;
+  const [initW, initH] = savedQ.split("x");
+  localStreamWs = new WebSocket(`${proto}//${location.host}/ws/window-stream/${sid}?fps=${encodeURIComponent(savedFps)}&max_w=${encodeURIComponent(initW || "860")}&max_h=${encodeURIComponent(initH || "520")}`);
+  let _streamFrames = 0;
+  let _streamFpsT = performance.now();
   localStreamWs.binaryType = "arraybuffer";
   let busy = false;
   canvas.onclick = (ev) => {
@@ -1098,7 +1123,7 @@ function startLocalLoops(): void {
     }).catch(() => {});
   };
   localStreamWs.onmessage = async (ev) => {
-    if (busy || !(ev.data instanceof ArrayBuffer)) return;
+    if (busy || document.hidden || !(ev.data instanceof ArrayBuffer)) return;
     busy = true;
     try {
       const ds = new DecompressionStream("deflate");
@@ -1111,6 +1136,14 @@ function startLocalLoops(): void {
       bmp.close();
       canvas.style.display = "block";
       hint.style.display = "none";
+      _streamFrames++;
+      const _fpsNow = performance.now();
+      if (_fpsNow - _streamFpsT >= 1000) {
+        const _badge = byId("streamFpsBadge");
+        if (_badge) _badge.textContent = `${((_streamFrames * 1000) / (_fpsNow - _streamFpsT)).toFixed(1)} FPS`;
+        _streamFrames = 0;
+        _streamFpsT = _fpsNow;
+      }
     } catch {} finally { busy = false; }
   };
 }
@@ -1346,7 +1379,7 @@ async function openInstallerWizard(force = false): Promise<void> {
         es.onmessage = (ev) => {
           const d = JSON.parse(ev.data);
           pMsg.textContent = d.message || "";
-          pPct.textContent = `${Math.round(d.percent || 0)}%`;
+          pPct.textContent = `${Number(d.percent || 0).toFixed(1)}%`;
           pFill.style.width = `${d.percent || 0}%`;
 
           if (d.stage === "done") {

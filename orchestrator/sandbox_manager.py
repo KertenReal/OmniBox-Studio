@@ -51,6 +51,10 @@ class Win32JobGroup:
         try:
             k32 = ctypes.windll.kernel32
             PROCESS_ALL_ACCESS = 0x1F0FFF
+            k32.OpenProcess.argtypes = [ctypes.c_uint32, ctypes.c_bool, ctypes.c_uint32]
+            k32.OpenProcess.restype = ctypes.c_void_p
+            k32.AssignProcessToJobObject.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+            k32.CloseHandle.argtypes = [ctypes.c_void_p]
             ph = k32.OpenProcess(PROCESS_ALL_ACCESS, False, int(pid))
             if not ph:
                 return False
@@ -107,6 +111,11 @@ def _win32_suspend_resume(pid: int, suspend: bool) -> bool:
         PROCESS_SUSPEND_RESUME = 0x0800
         kernel32 = ctypes.windll.kernel32
         ntdll = ctypes.windll.ntdll
+        kernel32.OpenProcess.argtypes = [ctypes.c_uint32, ctypes.c_bool, ctypes.c_uint32]
+        kernel32.OpenProcess.restype = ctypes.c_void_p
+        kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+        ntdll.NtSuspendProcess.argtypes = [ctypes.c_void_p]
+        ntdll.NtResumeProcess.argtypes = [ctypes.c_void_p]
         handle = kernel32.OpenProcess(PROCESS_SUSPEND_RESUME, False, int(pid))
         if not handle:
             return False
@@ -842,7 +851,7 @@ class SandboxManager:
         try:
             save_root = self.get_save_root(sess.app_key) / "game_saves"
             for f in sess.game_dir.rglob("*"):
-                if f.is_file() and f.suffix.lower() in SAVE_FILE_EXTS and f.stat().st_size < 16 * 1024 * 1024:
+                if f.is_file() and f.suffix.lower() in SAVE_FILE_EXTS and f.stat().st_size < 8 * 1024 * 1024 and not any(sk in f.parts for sk in ('_data', 'MonoBleedingEdge', 'StreamingAssets', 'node_modules', '.git', 'ShaderCache', 'Cache')):
                     rel = f.relative_to(sess.game_dir)
                     dst = save_root / rel
                     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -1292,7 +1301,7 @@ class SandboxManager:
                 save_root / "home",
                 dest / "home",
                 dirs_exist_ok=True,
-                ignore=shutil.ignore_patterns("Temp", "Cache", "GPUCache", "Code Cache", "CrashDumps", "*.tmp"),
+                ignore=shutil.ignore_patterns("Temp", "Cache", "GPUCache", "Code Cache", "ShaderCache", "DawnCache", "GrShaderCache", "Service Worker", "blob_storage", "IndexedDB", "CacheStorage", "CrashDumps", "*.tmp", "*.log", "*.dmp"),
             )
         if (save_root / "game_saves").is_dir():
             shutil.copytree(save_root / "game_saves", dest / "game_saves", dirs_exist_ok=True)
@@ -1392,10 +1401,16 @@ class SandboxManager:
         if not lp.is_file():
             return ""
         try:
-            lines = lp.read_text(encoding="utf-8", errors="replace").splitlines()
+            sz = lp.stat().st_size
+            with lp.open("rb") as f:
+                if sz > 65536:
+                    f.seek(sz - 65536)
+                raw = f.read()
+            lines = raw.decode("utf-8", errors="replace").splitlines()
             return "\n".join(lines[-max_lines:])
         except Exception:
             return ""
+
 
     def list_active_sessions(self) -> list[dict]:
         items: list[dict] = []
@@ -1621,6 +1636,12 @@ class SandboxManager:
 
     async def watchdog_tick(self) -> None:
         now = time.monotonic()
+        active_all: set[int] = set()
+        for _s_pids in self.known_tree_pids.values():
+            active_all.update(_s_pids)
+        dead_ps = set(self._psutil_procs) - active_all
+        for _dp in dead_ps:
+            self._psutil_procs.pop(_dp, None)
         for sid in list(self.local_procs.keys()):
             sess = self.sessions.get(sid)
             if not sess:
@@ -1636,7 +1657,7 @@ class SandboxManager:
             if sess.is_frozen:
                 continue
 
-            if now - sess.last_autosave_at >= 45.0:
+            if now - sess.last_autosave_at >= 120.0:
                 sess.last_autosave_at = now
                 await asyncio.to_thread(self.create_snapshot, sid, "Otomatik Kayıt Yedeği", "autosave")
 

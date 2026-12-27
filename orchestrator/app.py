@@ -106,6 +106,9 @@ def _handle_global_hotkey(action: str) -> None:
             manager.pending_hotkey_events.append({"action": action, "session_id": sid, "ts": time.time()})
     except Exception as exc:
         manager.log_live(f"Global Hotkey ({action}) hatası: {exc}")
+    finally:
+        if len(manager.pending_hotkey_events) > 50:
+            del manager.pending_hotkey_events[:-50]
 
 
 global_hotkeys = GlobalHotkeyService(_handle_global_hotkey)
@@ -124,9 +127,13 @@ except Exception:
 
 def _prune_old_jobs() -> None:
     now = time.monotonic()
-    stale = [jid for jid, j in list(jobs.items()) if (now - j.get("created_at", now) > 3600) and j.get("latest", {}).get("stage") in ("done", "error")]
+    stale = [jid for jid, j in list(jobs.items()) if (now - j.get("created_at", now) > 600) and j.get("latest", {}).get("stage") in ("done", "error")]
     for jid in stale:
         jobs.pop(jid, None)
+    if len(jobs) > 50:
+        ordered = sorted(jobs.items(), key=lambda kv: kv[1].get("created_at", 0))
+        for jid, _ in ordered[:-50]:
+            jobs.pop(jid, None)
 
 
 def _find_free_port(start_port: int = 8081) -> int:
@@ -220,7 +227,7 @@ async def lifespan(app: FastAPI):
         global_hotkeys.update(bool(hk_cfg.get("enabled", True)), dict(hk_cfg.get("bindings") or {}))
     except Exception:
         global_hotkeys.start()
-    manager.log_live("OmniBox Studio 1.0.0 sunucusu hazır (Global Kısayollar & Kalıcı Ayarlar Aktif).")
+    manager.log_live("OmniBox Studio 1.0.3 sunucusu hazır (Global Kısayollar & Kalıcı Ayarlar Aktif).")
 
     sandbox_server = None
     sandbox_task = None
@@ -277,7 +284,7 @@ async def lifespan(app: FastAPI):
         android_vm.stop_vm()
 
 
-app = FastAPI(title="OmniBox Studio 1.0.0", lifespan=lifespan)
+app = FastAPI(title="OmniBox Studio 1.0.3", lifespan=lifespan)
 
 
 @app.exception_handler(Exception)
@@ -595,15 +602,15 @@ async def _run_launch_pipeline(req: LaunchRequest, job_id: Optional[str] = None)
                         last_emit_t = t_start
 
                         with archive_path.open("wb") as out:
-                            async for chunk in resp.aiter_bytes(chunk_size=IO_CHUNK_SIZE):
+                            async for chunk in resp.aiter_bytes(chunk_size=65536):
                                 downloaded += len(chunk)
                                 if downloaded > MAX_EXTRACTED_BYTES:
                                     raise UnsafeArchiveError("İndirilen dosya maksimum 2 GB sınırını aşıyor.")
                                 out.write(chunk)
 
                                 now = time.monotonic()
-                                if now - last_emit_t >= 0.10:
-                                    elapsed = max(now - t_start, 0.01)
+                                if now - last_emit_t >= 0.06:
+                                    elapsed = max(now - t_start, 0.05)
                                     speed_mbps = (downloaded / (1024 * 1024)) / elapsed
                                     pct = (downloaded / expected_bytes * 65.0) if expected_bytes else 25.0
                                     eta = (
@@ -613,8 +620,8 @@ async def _run_launch_pipeline(req: LaunchRequest, job_id: Optional[str] = None)
                                     )
                                     _emit(
                                         "downloading",
-                                        f"İndiriliyor: {downloaded / (1024*1024):.1f}"
-                                        + (f" / {expected_bytes / (1024*1024):.1f} MB" if expected_bytes else " MB"),
+                                        f"İndiriliyor: {downloaded / (1024*1024):.2f}"
+                                        + (f" / {expected_bytes / (1024*1024):.2f} MB" if expected_bytes else " MB"),
                                         min(pct, 68.0),
                                         downloaded_bytes=downloaded,
                                         total_bytes=expected_bytes,
@@ -737,11 +744,13 @@ async def serve_vendor_proxy(engine: str, file_path: str, request: Request):
     if not cached_file.is_file():
         remote_url = VENDOR_SOURCES[engine] + clean_rel
         async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client:
-            resp = await client.get(remote_url)
-            if resp.status_code != 200:
-                raise HTTPException(status_code=resp.status_code, detail="Uzak kaynak indirilemedi.")
-            cached_file.parent.mkdir(parents=True, exist_ok=True)
-            cached_file.write_bytes(resp.content)
+            async with client.stream("GET", remote_url) as resp:
+                if resp.status_code != 200:
+                    raise HTTPException(status_code=resp.status_code, detail="Uzak kaynak indirilemedi.")
+                cached_file.parent.mkdir(parents=True, exist_ok=True)
+                with cached_file.open("wb") as vf:
+                    async for ch in resp.aiter_bytes(chunk_size=65536):
+                        vf.write(ch)
 
     mime, _ = mimetypes.guess_type(str(cached_file))
     return _serve_range_file(
@@ -1012,25 +1021,83 @@ async def api_session_screenshot(session_id: str):
 
 
 @app.websocket("/ws/window-stream/{session_id}")
-async def ws_window_stream(websocket: WebSocket, session_id: str):
+async def ws_window_stream(
+    websocket: WebSocket,
+    session_id: str,
+    fps: int = 15,
+    max_w: int = 860,
+    max_h: int = 520,
+):
+    import hashlib as _hl
     sess = manager.get_session(session_id)
     if not sess:
         await websocket.close(code=1008)
         return
     await websocket.accept()
+    cfg = {
+        "fps": max(5, min(60, int(fps or 15))),
+        "max_w": max(320, min(1600, int(max_w or 860))),
+        "max_h": max(240, min(900, int(max_h or 520))),
+    }
+    stop_ev = asyncio.Event()
+
+    async def _recv_cfg():
+        while not stop_ev.is_set():
+            try:
+                raw = await websocket.receive_text()
+                msg = json.loads(raw)
+                if isinstance(msg, dict) and msg.get("type") == "config":
+                    if "fps" in msg:
+                        cfg["fps"] = max(5, min(60, int(msg["fps"])))
+                    if "max_w" in msg:
+                        cfg["max_w"] = max(320, min(1600, int(msg["max_w"])))
+                    if "max_h" in msg:
+                        cfg["max_h"] = max(240, min(900, int(msg["max_h"])))
+            except WebSocketDisconnect:
+                stop_ev.set()
+                break
+            except Exception:
+                break
+
+    recv_task = asyncio.create_task(_recv_cfg())
+    last_hash = b""
+    cached_hwnd = 0
+    hwnd_checked_at = 0.0
     try:
-        while True:
+        while not stop_ev.is_set():
+            t_start = time.monotonic()
             if sess.is_frozen:
                 await asyncio.sleep(0.25)
                 continue
-            hwnd = await asyncio.to_thread(manager.get_session_hwnd, session_id)
-            if hwnd:
-                cap = await asyncio.to_thread(capture_hwnd_bmp, hwnd, 880, 520, True)
+            cur_fps = cfg["fps"]
+            if not cached_hwnd or (t_start - hwnd_checked_at) >= 1.0:
+                cached_hwnd = await asyncio.to_thread(manager.get_session_hwnd, session_id)
+                hwnd_checked_at = t_start
+            if cached_hwnd:
+                fast_scale = cur_fps >= 30
+                cap = await asyncio.to_thread(
+                    capture_hwnd_bmp, cached_hwnd, cfg["max_w"], cfg["max_h"], True, fast_scale
+                )
                 if cap:
-                    await websocket.send_bytes(cap[0])
-            await asyncio.sleep(0.055)
+                    h = _hl.blake2b(cap[0], digest_size=8).digest()
+                    if h != last_hash:
+                        last_hash = h
+                        await websocket.send_bytes(cap[0])
+                else:
+                    cached_hwnd = 0
+            target_dt = 1.0 / cur_fps
+            wait_s = max(0.002, target_dt - (time.monotonic() - t_start))
+            await asyncio.sleep(wait_s)
     except (WebSocketDisconnect, Exception):
         pass
+    finally:
+        stop_ev.set()
+        recv_task.cancel()
+        try:
+            await recv_task
+        except Exception:
+            pass
+
 
 
 class SessionSettingsRequest(BaseModel):
@@ -1078,7 +1145,7 @@ async def api_health():
     return {
         "ok": True,
         "app": "OmniBoxStudio",
-        "version": "1.0.0",
+        "version": "1.0.3",
         "docker_available": manager.docker_available,
         "sandbox_port": manager.sandbox_origin_port,
         "host_os": os.name,
@@ -1425,7 +1492,7 @@ async def api_job_events(job_id: str):
                 if idle_ticks >= 100:
                     idle_ticks = 0
                     yield ": keepalive\n\n"
-            await asyncio.sleep(0.05)
+            await asyncio.sleep(0.04)
 
     return StreamingResponse(_stream(), media_type="text/event-stream")
 
@@ -2731,7 +2798,7 @@ def _apply_windows_branding() -> None:
     except Exception:
         pass
     try:
-        ctypes.windll.kernel32.SetConsoleTitleW("OmniBox Studio 1.0.0 — Evrensel Emülatör & Sandbox")
+        ctypes.windll.kernel32.SetConsoleTitleW("OmniBox Studio 1.0.3 — Evrensel Emülatör & Sandbox")
     except Exception:
         pass
     ico_path = STATIC_DIR / "logo.ico"
@@ -2896,7 +2963,7 @@ async def api_installer_install(req: InstallComponentsRequest):
 # --- GITHUB UPDATER ROUTES ---
 from github_updater import GitHubUpdater
 
-updater = GitHubUpdater(BASE_DIR, manager.data_dir, current_version="1.0.0")
+updater = GitHubUpdater(BASE_DIR, manager.data_dir, current_version="1.0.3")
 
 
 class UpdaterConfigRequest(BaseModel):
@@ -2966,7 +3033,7 @@ async def api_updater_rollback(req: Optional[UpdaterRollbackRequest] = None):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="OmniBox Studio 1.0.0")
+    parser = argparse.ArgumentParser(description="OmniBox Studio 1.0.3")
     parser.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8080")))
     parser.add_argument("--no-browser", action="store_true", help="Otomatik pencere/sekme açma")

@@ -6,6 +6,11 @@ on:
       - '[0-9]+.[0-9]+.[0-9]+'
       - 'v[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Build version (e.g. 1.0.1)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -13,6 +18,7 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
@@ -35,14 +41,37 @@ jobs:
       - name: Install Frontend Deps
         working-directory: frontend
         run: npm install
-      - name: Build Executables (.exe / .AppImage / .deb / .tar.gz)
+      - name: Build Executables (Windows)
+        if: matrix.plat == 'win'
+        shell: pwsh
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: python build_executables.py
+        run: |
+          $ver = if ("${{ github.event.inputs.version }}" -ne "") { "${{ github.event.inputs.version }}" } elseif ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "" }
+          python -u omnibox_release.py --build --version "$ver" 2>&1 | Tee-Object -FilePath build_win.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build Executables (Linux)
+        if: matrix.plat == 'linux'
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          set -o pipefail
+          VER="${{ github.event.inputs.version }}"
+          if [ -z "$VER" ] && [ "${{ github.ref_type }}" = "tag" ]; then VER="${{ github.ref_name }}"; fi
+          python3 -u omnibox_release.py --build --version "$VER" 2>&1 | tee build_linux.log
+      - name: Upload Full Build Log Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ matrix.plat }}
+          path: build_${{ matrix.plat }}.log
+          if-no-files-found: ignore
       - name: Upload Release Executables & Archives
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          generate_release_notes: true
           files: |
             dist_releases/installers/*.exe
             dist_releases/installers/*.zip

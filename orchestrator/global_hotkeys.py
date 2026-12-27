@@ -120,12 +120,30 @@ class _BITMAPINFOHEADER(ctypes.Structure):
     ]
 
 
-def capture_hwnd_bmp(hwnd: int, max_w: int = 860, max_h: int = 520, compress_zlib: bool = True) -> Optional[tuple[bytes, int, int, int, int]]:
+def capture_hwnd_bmp(hwnd: int, max_w: int = 860, max_h: int = 520, compress_zlib: bool = True, fast_scale: bool = False) -> Optional[tuple[bytes, int, int, int, int]]:
     """Win32 PrintWindow + StretchBlt ile hedef pencereden (arka planda olsa bile) hızlı BMP üretir."""
     if not _IS_WIN or not hwnd:
         return None
     u32 = ctypes.windll.user32
     g32 = ctypes.windll.gdi32
+    u32.GetWindowDC.argtypes = [ctypes.c_void_p]
+    u32.GetWindowDC.restype = ctypes.c_void_p
+    u32.ReleaseDC.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    u32.IsWindow.argtypes = [ctypes.c_void_p]
+    u32.GetWindowRect.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    u32.PrintWindow.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint]
+    g32.CreateCompatibleDC.argtypes = [ctypes.c_void_p]
+    g32.CreateCompatibleDC.restype = ctypes.c_void_p
+    g32.CreateCompatibleBitmap.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
+    g32.CreateCompatibleBitmap.restype = ctypes.c_void_p
+    g32.SelectObject.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    g32.SelectObject.restype = ctypes.c_void_p
+    g32.DeleteObject.argtypes = [ctypes.c_void_p]
+    g32.DeleteDC.argtypes = [ctypes.c_void_p]
+    g32.SetStretchBltMode.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    g32.BitBlt.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_uint]
+    g32.StretchBlt.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_uint]
+    g32.GetDIBits.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint]
     if not u32.IsWindow(ctypes.c_void_p(hwnd)):
         return None
     rc = _RECT()
@@ -160,7 +178,7 @@ def capture_hwnd_bmp(hwnd: int, max_w: int = 860, max_h: int = 520, compress_zli
         dst_dc = g32.CreateCompatibleDC(wnd_dc)
         dst_bmp = g32.CreateCompatibleBitmap(wnd_dc, dst_w, dst_h)
         old_dst = g32.SelectObject(dst_dc, dst_bmp)
-        g32.SetStretchBltMode(dst_dc, 4)  # HALFTONE
+        g32.SetStretchBltMode(dst_dc, 3 if fast_scale else 4)  # COLORONCOLOR / HALFTONE
         g32.StretchBlt(dst_dc, 0, 0, dst_w, dst_h, src_dc, 0, 0, src_w, src_h, 0x00CC0020)
 
         stride = (dst_w * 3 + 3) & ~3

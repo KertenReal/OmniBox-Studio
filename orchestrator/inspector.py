@@ -811,7 +811,7 @@ def create_love_bundle(game_dir: Path, entry_rel: str, dest_bundle: Path) -> Pat
         with zipfile.ZipFile(entry_file, "r") as src_zf, zipfile.ZipFile(dest_bundle, "w", zipfile.ZIP_DEFLATED) as dst_zf:
             for info in src_zf.infolist():
                 if not info.is_dir():
-                    dst_zf.writestr(info, src_zf.read(info.filename))
+                    with src_zf.open(info, 'r') as _sf, dst_zf.open(info, 'w') as _df: shutil.copyfileobj(_sf, _df, length=131072)
         return dest_bundle
 
     base_dir = entry_file.parent

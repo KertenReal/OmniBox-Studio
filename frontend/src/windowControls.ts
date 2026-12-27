@@ -9,7 +9,8 @@ export function initFramelessWindow(): void {
   const restoreIcon = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="3" width="8" height="8" rx="1"/><path d="M3 5v7a1 1 0 0 0 1 1h7"/></svg>';
 
   if (dApi) {
-    document.body.classList.add("desktop-shell-mode");
+    document.body.classList.add("desktop-shell-mode", "ipc-window-mode");
+
     if (btnPin) btnPin.onclick = async () => {
       const p = await dApi.togglePin();
       btnPin.classList.toggle("is-active", !!p);
@@ -20,6 +21,75 @@ export function initFramelessWindow(): void {
       btnMax.innerHTML = m ? restoreIcon : maxIcon;
     };
     if (btnClose) btnClose.onclick = () => { void dApi.close(); };
+
+    // Electron native screen.getCursorScreenPoint tabanli surukleme (button/input haric)
+    const dragBar = document.querySelector<HTMLElement>(".titlebar-drag-area");
+    if (dragBar && dApi.dragStart && dApi.dragMove && dApi.dragEnd) {
+      dragBar.ondblclick = async (ev) => {
+        if ((ev.target as HTMLElement | null)?.closest("button,input,select,a")) return;
+        const m = await dApi.toggleMaximize();
+        if (btnMax) btnMax.innerHTML = m ? restoreIcon : maxIcon;
+      };
+      dragBar.onpointerdown = (ev) => {
+        if (ev.button !== 0) return;
+        if ((ev.target as HTMLElement | null)?.closest("button,input,select,a")) return;
+        ev.preventDefault();
+        try { dragBar.setPointerCapture(ev.pointerId); } catch {}
+        dApi.dragStart!();
+        let raf = 0;
+        const onMove = () => {
+          if (raf) return;
+          raf = requestAnimationFrame(() => {
+            raf = 0;
+            dApi.dragMove!();
+          });
+        };
+        const onUp = (ue: PointerEvent) => {
+          if (raf) cancelAnimationFrame(raf);
+          dragBar.removeEventListener("pointermove", onMove);
+          dragBar.removeEventListener("pointerup", onUp);
+          dragBar.removeEventListener("pointercancel", onUp);
+          try { dragBar.releasePointerCapture(ue.pointerId); } catch {}
+          dApi.dragEnd!();
+        };
+        dragBar.addEventListener("pointermove", onMove);
+        dragBar.addEventListener("pointerup", onUp);
+        dragBar.addEventListener("pointercancel", onUp);
+      };
+    }
+
+    // 8 kenar / kose boyutlandirma
+    if (dApi.resizeStart && dApi.resizeMove && dApi.resizeEnd) {
+      document.querySelectorAll<HTMLElement>(".win-edge").forEach((edgeEl) => {
+        edgeEl.onpointerdown = (ev) => {
+          if (ev.button !== 0) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          const edge = edgeEl.dataset.edge || "se";
+          try { edgeEl.setPointerCapture(ev.pointerId); } catch {}
+          dApi.resizeStart!(edge);
+          let raf = 0;
+          const onMove = () => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+              raf = 0;
+              dApi.resizeMove!();
+            });
+          };
+          const onUp = (ue: PointerEvent) => {
+            if (raf) cancelAnimationFrame(raf);
+            edgeEl.removeEventListener("pointermove", onMove);
+            edgeEl.removeEventListener("pointerup", onUp);
+            edgeEl.removeEventListener("pointercancel", onUp);
+            try { edgeEl.releasePointerCapture(ue.pointerId); } catch {}
+            dApi.resizeEnd!();
+          };
+          edgeEl.addEventListener("pointermove", onMove);
+          edgeEl.addEventListener("pointerup", onUp);
+          edgeEl.addEventListener("pointercancel", onUp);
+        };
+      });
+    }
     return;
   }
 

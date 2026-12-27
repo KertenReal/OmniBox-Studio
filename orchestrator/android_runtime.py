@@ -134,6 +134,69 @@ select.sel {
   animation: omniSpin 0.65s linear infinite; vertical-align: middle;
 }
 @keyframes omniSpin { to { transform: rotate(360deg); } }
+
+/* omnibox_pardus_header_fix */
+html, body {
+  font-family: "Inter", "Ubuntu", "Noto Sans", "DejaVu Sans", "Liberation Sans", system-ui, sans-serif !important;
+  min-height: 0;
+}
+.topbar {
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  min-height: 52px;
+  position: relative;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: none;
+}
+.topbar::-webkit-scrollbar { display: none; }
+.app-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--text);
+}
+.app-meta > div { min-width: 0; }
+.tabs {
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  flex-wrap: nowrap;
+}
+.tab { white-space: nowrap; flex-shrink: 0; }
+.main {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+  overflow-y: auto !important;
+}
+.view-panel {
+  min-height: 0 !important;
+  height: auto;
+  flex: 1 1 auto;
+}
+.vm-panel {
+  margin: 0 auto !important;
+  flex-shrink: 0;
+}
+body.touch-mode .topbar {
+  min-height: 62px;
+  padding: 10px 14px;
+  gap: 12px;
+}
+body.touch-mode .tab {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 13.5px;
+}
+body.touch-mode .btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 13.5px;
+}
+body.touch-mode .sel {
+  min-height: 44px;
+  font-size: 13px;
+}
+
 </style>
 </head>
 <body>
@@ -456,6 +519,17 @@ async function decodeCompressedBmpToBitmap(ab) {
   return await createImageBitmap(bmpBlob);
 }
 
+
+function applyAndroidStreamCfg() {
+  const fps = Number(document.getElementById("selAndroidFps")?.value || 15);
+  const q = document.getElementById("selAndroidQ")?.value || "860x520";
+  const [max_w, max_h] = q.split("x").map(Number);
+  try { localStorage.setItem("omnibox_stream_fps", String(fps)); localStorage.setItem("omnibox_stream_q", q); } catch {}
+  if (streamWs && streamWs.readyState === WebSocket.OPEN) {
+    streamWs.send(JSON.stringify({ type: "config", fps, max_w: max_w || 860, max_h: max_h || 520 }));
+  }
+}
+
 function toggleEmbeddedStream() {
   if (streamWs) stopEmbeddedStream();
   else startEmbeddedStream();
@@ -479,7 +553,11 @@ function startEmbeddedStream() {
   if (!c) return;
   if (b) b.classList.add("is-on");
   const proto = location.protocol === "https:" ? "wss:" : "ws:";
-  streamWs = new WebSocket(`${proto}//${location.host}/ws/window-stream/${APP.session_id}`);
+  const fpsSel = document.getElementById('selAndroidFps')?.value || localStorage.getItem('omnibox_stream_fps') || '15';
+  const qSel = document.getElementById('selAndroidQ')?.value || localStorage.getItem('omnibox_stream_q') || '860x520';
+  const [mw, mh] = qSel.split('x');
+  streamWs = new WebSocket(`${proto}//${location.host}/ws/window-stream/${APP.session_id}?fps=${encodeURIComponent(fpsSel)}&max_w=${encodeURIComponent(mw||'860')}&max_h=${encodeURIComponent(mh||'520')}`);
+  let _afCnt = 0, _afT = performance.now();
   streamWs.binaryType = "arraybuffer";
   let busy = false;
 
@@ -506,6 +584,7 @@ function startEmbeddedStream() {
       bmp.close();
       c.style.display = "block";
       if (ph) ph.style.display = "none";
+      _afCnt++; const _nt = performance.now(); if (_nt - _afT >= 1000) { const _b = document.getElementById('androidFpsBadge'); if (_b) _b.textContent = ((_afCnt * 1000) / (_nt - _afT)).toFixed(1) + ' FPS'; _afCnt = 0; _afT = _nt; }
     } catch {} finally {
       busy = false;
     }
@@ -794,6 +873,20 @@ renderVmStudio();
 if (vmStatus.installing && vmStatus.install_job_id) {
   attachInstallJobStream(vmStatus.install_job_id);
 }
+
+/* omnibox_pardus_touch_sync */
+(function () {
+  try {
+    const parentTouch = window.parent && window.parent !== window &&
+      window.parent.document && window.parent.document.body &&
+      window.parent.document.body.classList.contains("touch-mode");
+    const autoTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (parentTouch || autoTouch || (navigator.maxTouchPoints || 0) > 1) {
+      document.body.classList.add("touch-mode");
+    }
+  } catch (e) {}
+})();
+
 </script>
 </body>
 </html>"""
@@ -816,7 +909,8 @@ def render_android_player_html(
         except Exception:
             manifest_xml = ""
 
-    app_label = meta.get("app_label") or title or "Android Uygulaması"
+    raw_lbl = str(meta.get("app_label") or "").strip()
+    app_label = raw_lbl if (raw_lbl and not raw_lbl.startswith("@0x")) else (str(title or "").strip() or "Android Uygulaması")
     pkg = meta.get("package_name") or "Bilinmiyor"
     ver = meta.get("version_name") or ""
     engine = meta.get("engine") or "Native Android"

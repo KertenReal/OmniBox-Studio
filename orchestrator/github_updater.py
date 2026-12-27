@@ -95,7 +95,7 @@ def _is_protected(rel_posix: str) -> bool:
 
 
 class GitHubUpdater:
-    def __init__(self, orch_dir: Path, data_dir: Path, current_version: str = "1.0.0") -> None:
+    def __init__(self, orch_dir: Path, data_dir: Path, current_version: str = "1.0.3") -> None:
         self.orch_dir = Path(orch_dir).resolve()
         self.project_root = self.orch_dir.parent if self.orch_dir.name == "orchestrator" else self.orch_dir
         self.data_dir = Path(data_dir).resolve()
@@ -309,8 +309,12 @@ class GitHubUpdater:
                 latest_ver = top["tag"]
                 update_available = _is_newer_version(latest_ver, cur_ver)
                 if top["assets"]:
-                    pref_tok = ".zip" if os.name == "nt" else ".tar.gz"
-                    plat_asset = next((a for a in top["assets"] if pref_tok in str(a.get("name", "")).lower()), top["assets"][0])
+                    if os.name == "nt":
+                        plat_asset = next((a for a in top["assets"] if str(a.get("name", "")).lower().endswith(".zip")), top["assets"][0])
+                    elif (self.orch_dir / "touch_default.flag").is_file():
+                        plat_asset = next((a for a in top["assets"] if "pardustouch" in str(a.get("name", "")).lower() and str(a.get("name", "")).lower().endswith(".tar.gz")), top["assets"][0])
+                    else:
+                        plat_asset = next((a for a in top["assets"] if "pardustouch" not in str(a.get("name", "")).lower() and str(a.get("name", "")).lower().endswith(".tar.gz")), top["assets"][0])
                     dl_url = plat_asset["url"]
                     dl_kind = "asset"
                 elif top["zipball_url"]:

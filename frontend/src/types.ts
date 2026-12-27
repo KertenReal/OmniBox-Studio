@@ -196,6 +196,12 @@ export interface DesktopElectronAPI {
   togglePin: () => Promise<boolean>;
   close: () => Promise<void>;
   setSize: (w: number, h: number) => Promise<void>;
+  dragStart?: () => void;
+  dragMove?: () => void;
+  dragEnd?: () => void;
+  resizeStart?: (edge: string) => void;
+  resizeMove?: () => void;
+  resizeEnd?: () => void;
 }
 
 declare global {

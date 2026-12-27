@@ -1,7 +1,7 @@
 {
-  "name": "omnibox-studio-ui",
+  "name": "omnibox-studio",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -18,7 +18,7 @@
   },
   "main": "electron-main.cjs",
   "description": "OmniBox Studio - Evrensel Em\u00fclat\u00f6r & Sandbox",
-  "author": "OmniBox Studio",
+  "author": "KertenReal <KertenReal@users.noreply.github.com>",
   "build": {
     "appId": "com.omnibox.studio",
     "productName": "OmniBox Studio",
@@ -66,6 +66,7 @@
     },
     "linux": {
       "icon": "../orchestrator/static/logo.png",
+      "maintainer": "KertenReal <KertenReal@users.noreply.github.com>",
       "category": "Utility;Game;",
       "target": [
         {
@@ -94,5 +95,6 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     }
-  }
+  },
+  "homepage": "https://github.com/KertenReal/OmniBox-Studio"
 }

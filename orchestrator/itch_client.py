@@ -506,7 +506,10 @@ async def _inspect_github_release(
 
     resp = await client.get(api_url, headers={"Accept": "application/vnd.github+json"})
     if resp.status_code == 200:
-        rel = resp.json()
+        raw_rel = resp.json()
+        if not isinstance(raw_rel, dict):
+            return None
+        rel = raw_rel
         uploads: list[UploadItem] = []
         for asset in rel.get("assets", []):
             name = asset.get("name") or ""
@@ -617,6 +620,46 @@ async def inspect_game(
     headers = {"User-Agent": USER_AGENT, "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7"}
 
     async with httpx.AsyncClient(headers=headers, follow_redirects=True, timeout=25.0) as client:
+        from game_sites import inspect_game_site, is_game_site_url
+        if not is_itch and is_game_site_url(clean_url):
+            g_res = await inspect_game_site(clean_url, validate_public_http_url)
+            if g_res.get("source_kind") == "webapp":
+                return GameInspectResult(
+                    url=raw_url,
+                    canonical_url=g_res.get("canonical_url") or clean_url,
+                    game_id=g_res.get("game_id"),
+                    title=g_res.get("title") or (parsed.hostname or "Oyun"),
+                    author=g_res.get("author") or "",
+                    description=g_res.get("description") or "",
+                    cover_url=g_res.get("cover_url") or "",
+                    has_browser_play=True,
+                    source_kind="webapp",
+                    allows_iframe=bool(g_res.get("allows_iframe", True)),
+                    notice=g_res.get("notice") or "",
+                )
+            up_objs = [UploadItem(**u) for u in g_res.get("uploads", [])]
+            rec_id = _rank_uploads(
+                up_objs,
+                docker_available=docker_available,
+                host_os=host_os,
+                source_kind=g_res.get("source_kind", "direct"),
+            )
+            return GameInspectResult(
+                url=raw_url,
+                canonical_url=g_res.get("canonical_url") or clean_url,
+                game_id=g_res.get("game_id"),
+                title=g_res.get("title") or (parsed.hostname or "Oyun"),
+                author=g_res.get("author") or "",
+                description=g_res.get("description") or "",
+                cover_url=g_res.get("cover_url") or "",
+                has_browser_play=bool(g_res.get("has_browser_play")),
+                requires_manual_upload=bool(g_res.get("requires_manual_upload")),
+                notice=g_res.get("notice") or "",
+                source_kind=g_res.get("source_kind", "direct"),
+                uploads=up_objs,
+                recommended_upload_id=rec_id,
+            )
+
         if not is_itch and is_universal_site_url(clean_url):
             u_res = await inspect_universal_site(clean_url, validate_public_http_url)
             if u_res.get("source_kind") == "webapp":
@@ -926,6 +969,10 @@ async def resolve_download_url(
 ) -> tuple[str, dict[str, str], httpx.Cookies]:
     headers = {"User-Agent": USER_AGENT}
     if direct_url:
+        from game_sites import resolve_game_download_url
+        g_dl = await resolve_game_download_url(raw_url, direct_url, validate_public_http_url)
+        if g_dl is not None:
+            return g_dl
         from universal_sites import resolve_universal_download_url
         u_dl = await resolve_universal_download_url(raw_url, direct_url, validate_public_http_url)
         if u_dl is not None:
